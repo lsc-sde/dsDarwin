@@ -28,15 +28,15 @@ functions still to wrap are visible in the place they are called, in the order t
 | Step | Client → server | Package (pair) | Type | Blocked on |
 |---|---|---|---|---|
 | 0 | `cdmFromConDS`, `ds.demographicsCohort` | dsCohortConstructor | assign | done |
-| 1 | `ds.summariseOmopSnapshot` → `summariseOmopSnapshotDS` | dsOmopSketch (new) | aggregate | suppression rule (#16); first aggregate |
-| 2 | `ds.summarisePerson` → `summarisePersonDS` | dsOmopSketch | aggregate | #16 |
+| 1 | `ds.summariseOmopSnapshot` → `summariseOmopSnapshotDS` | dsOmopSketch (new) | aggregate | done ([iteration 12](iteration-12-omop-sketch-plan.md)) |
+| 2 | `ds.summarisePerson` → `summarisePersonDS` | dsOmopSketch | aggregate | done (iteration 12) |
 | 3 | `ds.renameCohort` → `renameCohortDS` | dsCohortConstructor | assign | nothing: scalars only |
 | – | **gate: argument encoding through Opal** (character vectors, nested lists, `Inf`; Date vectors go as ISO strings, iteration 11) | | | ADR candidate |
 | 4 | `ds.trimToDateRange` → `trimToDateRangeDS` | dsCohortConstructor | assign | done ([iteration 11](iteration-11-trim-to-date-range-plan.md)) |
 | 5 | `ds.summariseCharacteristics` → `summariseCharacteristicsDS` | dsCohortCharacteristics (new) | aggregate | `estimates` list; quantiles/density suppression |
-| 6 | `ds.summariseObservationPeriod` → `summariseObservationPeriodDS` | dsOmopSketch | aggregate | #16 (dates as ISO strings) |
-| 7 | `ds.summariseClinicalRecords` → `summariseClinicalRecordsDS` | dsOmopSketch | aggregate | character vectors; drops empty tables server-side; `conceptSummary` small cells |
-| 8 | `ds.summariseTrend` → `summariseTrendDS` | dsOmopSketch | aggregate | character vectors; yearly small cells. **Tier 1 complete** |
+| 6 | `ds.summariseObservationPeriod` → `summariseObservationPeriodDS` | dsOmopSketch | aggregate | done (iteration 12); the `cdm_op` call waits for step 9 |
+| 7 | `ds.summariseClinicalRecords` → `summariseClinicalRecordsDS` | dsOmopSketch | aggregate | done (iteration 12) |
+| 8 | `ds.summariseTrend` → `summariseTrendDS` | dsOmopSketch | aggregate | done (iteration 12); the `cdm_op` call waits for step 9 |
 | 9 | `ds.buildObservationPeriod` → `buildObservationPeriodDS` | dsOmopConstructor (new) | assign | `Inf`; result goes to `cdm_op`, not `cdm` |
 | 10 | `ds.summariseImdRecords` → `summariseImdRecordsDS` | open | aggregate | package home; a CDM with IMD to test |
 
