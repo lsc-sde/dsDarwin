@@ -7,9 +7,10 @@ dslite.server$assignMethod(
   "cdmFromConDS",
   function() suppressMessages(omock::mockCdmFromDataset("GiBleed", source = "duckdb"))
 )
-dslite.server$assignMethod("c", "base::c")
+dslite.server$assignMethod("c", "dsBase::vectorDS")
 dslite.server$assignMethod("list", "base::list")
 dslite.server$option("nfilter.tab", 5)
+dslite.server$option("default.datashield.privacyControlLevel", "'banana'")
 assign("dslite.server", dslite.server, envir = globalenv())
 
 builder <- DSI::newDSLoginBuilder()
