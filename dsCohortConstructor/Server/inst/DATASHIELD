@@ -1,0 +1,5 @@
+AssignMethods:
+  conceptCohortDS,
+  demographicsCohortDS,
+  renameCohortDS,
+  trimToDateRangeDS
