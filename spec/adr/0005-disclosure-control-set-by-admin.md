@@ -1,6 +1,6 @@
 # ADR-0005: Disclosure control is set by the server admin through the DataSHIELD settings
 
-**Status:** Proposed
+**Status:** Accepted
 **Date:** 2026-11-30
 
 ADR threshold met: sets the disclosure-control posture (who decides what a server function may do and return).
