@@ -11,3 +11,4 @@ Naming and registration rules for every wrapped DARWIN package. Rationale: [ADR-
   - **aggregate**: returns a summary that is safe to disclose (e.g. counts above the threshold).
 - Opal only allows server functions that are declared in the server package's `inst/DATASHIELD` file, under `AssignMethods:` or `AggregateMethods:`.
   See `inst/DATASHIELD` in [dsBase](https://github.com/datashield/dsBase) for the format. Disclosure thresholds: [disclosure-control.md](disclosure-control.md).
+  How a pair is built and its files named: [wrapper-layout.md](wrapper-layout.md).
