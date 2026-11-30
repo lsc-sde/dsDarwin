@@ -1,11 +1,11 @@
 # HERON-UK Characterisation through DataSHIELD: HERON's
 # CharacterisationCode/CodeToRun.R, analyst side.
-# Run from the repo root: Rscript examples/Heron-study/CodeToRun.R
+# Run from any directory: Rscript path/to/examples/Heron-study/CodeToRun.R
 # Build order of the ds.* functions still missing:
 # spec/iteration-plans/iteration-9-heron-study-plan.md
 #
 # Needs on each server (Opal admin, admin block of examples/concept-cohort.R):
-#   - server packages published: dsCohortConstructor; later dsOmopSketch,
+#   - server packages published: dsCohortConstructor, dsOmopSketch; later
 #     dsCohortCharacteristics, dsOmopConstructor
 #   - assign method cdmFromConDS + option dsDarwin.cdm.path
 #     (later an Opal resource, ADR-0003)
@@ -19,11 +19,21 @@
 
 library(DSOpal)
 library(dsCohortConstructorClient)
-# library(dsOmopSketchClient)            # NOT DEVELOPED [steps 1, 2, 6, 7, 8]
+library(dsOmopSketchClient)
 # library(dsCohortCharacteristicsClient) # NOT DEVELOPED [step 5]
 # library(dsOmopConstructorClient)       # NOT DEVELOPED [step 9]
 
-studyDir <- file.path("examples", "Heron-study")
+scriptFile <- c(
+  unlist(lapply(sys.frames(), function(f) f$ofile)),
+  sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE))
+)
+studyDir <- if (length(scriptFile) > 0) {
+  dirname(normalizePath(scriptFile[1]))
+} else if (file.exists("RunCharacterisation.R")) {
+  "."
+} else {
+  file.path("examples", "Heron-study")
+}
 
 # HERON's dbName, con, cdmSchema, writeSchema and prefix are set by each
 # server's admin; cdm_name comes back in the results.
