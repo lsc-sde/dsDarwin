@@ -7,7 +7,7 @@ dslite.server$assignMethod(
   function() suppressMessages(omock::mockCdmFromDataset("GiBleed", source = "duckdb"))
 )
 # c and list come from dsBase in Opal's `default` profile.
-dslite.server$assignMethod("c", "base::c")
+dslite.server$assignMethod("c", "dsBase::vectorDS")
 dslite.server$assignMethod("list", "base::list")
 # dsBase's default privacy control level, as in Opal's `default` profile.
 dslite.server$option("default.datashield.privacyControlLevel", "'banana'")
