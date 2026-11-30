@@ -2,4 +2,7 @@
 
 export(applyDisclosureControl)
 export(checkCohortTarget)
+export(checkSubsetAllowed)
+export(decodeVector)
 export(nfilterTab)
+export(parseDateRange)

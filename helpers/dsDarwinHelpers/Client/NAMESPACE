@@ -2,6 +2,7 @@
 
 export(AsSymbol)
 export(buildDSCall)
+export(encodeVector)
 export(findConnections)
 export(makeAggregateWrapper)
 export(makeAssignWrapper)
