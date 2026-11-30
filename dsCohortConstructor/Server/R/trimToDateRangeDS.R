@@ -19,22 +19,11 @@
 trimToDateRangeDS <- function(cdm, cohort, dateRange, cohortId = NULL) {
   dsDarwinHelpers::checkCohortTarget(cdm, cohort)
 
-
   cdm[[cohort]] <- CohortConstructor::trimToDateRange(
     cdm[[cohort]],
-    dateRange = parse_date_range(dateRange),
+    dateRange = dsDarwinHelpers::parseDateRange(dateRange),
     cohortId = cohortId
   )
   cdm
 }
 
-# For the server passing the as.Date from the client strings
-parse_date_range <- function(dateRange) {
-  dates <- as.Date(as.character(dateRange), format = "%Y-%m-%d")
-  if (length(dates) != 2 || any(is.na(dates) & !is.na(dateRange))) {
-    cli::cli_abort(
-      "{.arg dateRange} must be two {.code YYYY-MM-DD} dates or {.code NA}."
-    )
-  }
-  dates
-}
