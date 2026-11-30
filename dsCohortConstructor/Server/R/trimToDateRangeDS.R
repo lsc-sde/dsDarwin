@@ -17,6 +17,7 @@
 #' @return The updated server-side `cdm_reference`.
 #' @export
 trimToDateRangeDS <- function(cdm, cohort, dateRange, cohortId = NULL) {
+  dsDarwinHelpers::checkSubsetAllowed()
   dsDarwinHelpers::checkCohortTarget(cdm, cohort)
 
   cdm[[cohort]] <- CohortConstructor::trimToDateRange(
