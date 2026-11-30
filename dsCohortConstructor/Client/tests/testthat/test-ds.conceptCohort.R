@@ -22,3 +22,7 @@ test_that("ds.conceptCohort: a name that is not snake_case is refused by the ser
   expect_error(ds.conceptCohort("cdm", list(a = 192671), "GiBleed", datasources = conns))
   expect_match(unlist(DSI::datashield.errors()), "snake_case")
 })
+
+test_that("ds.conceptCohort is blocked where the admin's privacy level forbids subsetting", {
+  expectBlocked(ds.conceptCohort("cdm", list(gi_bleed = 192671), "gibleed", datasources = strictConns()))
+})

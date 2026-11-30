@@ -30,3 +30,9 @@ test_that("renameCohortDS never touches a CDM table that is not a cohort", {
 test_that("renameCohortDS refuses a cohort that does not exist", {
   expect_error(renameCohortDS(populationCdm(), "nope", "x"), "nope")
 })
+
+test_that("renameCohortDS only relabels, so it runs at any privacy level", {
+  withr::local_options(datashield.privacyControlLevel = "non-permissive")
+  out <- renameCohortDS(populationCdm(), "population", "everyone")
+  expect_identical(cohortNames(out$population), "everyone")
+})

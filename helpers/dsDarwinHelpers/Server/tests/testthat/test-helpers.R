@@ -74,3 +74,48 @@ test_that("checkCohortTarget accepts a new or cohort name, refuses a non-cdm or 
   expect_error(checkCohortTarget(cdm, "person"), "CDM table")
   expect_error(checkCohortTarget(unclass(cdm), "new"), "cdm_reference")
 })
+
+test_that("decodeVector splits a transmit string and restores NA", {
+  expect_identical(decodeVector("a,b"), c("a", "b"))
+  expect_identical(decodeVector("2012-01-01,NA"), c("2012-01-01", NA))
+  expect_identical(decodeVector("person-days"), "person-days")
+  expect_null(decodeVector(NULL))
+})
+
+test_that("decodeVector refuses anything but one string", {
+  expect_error(decodeVector(c("a", "b")), "one string")
+  expect_error(decodeVector(1), "one string")
+})
+
+test_that("parseDateRange turns two ISO strings or NA into Dates", {
+  expect_identical(parseDateRange(c("2012-01-01", NA)), as.Date(c("2012-01-01", NA)))
+  expect_identical(parseDateRange(c(NA, NA)), as.Date(c(NA, NA)))
+  expect_null(parseDateRange(NULL))
+})
+
+test_that("parseDateRange refuses malformed ranges", {
+  expect_error(parseDateRange(c("01/01/2019", NA)), "YYYY-MM-DD")
+  expect_error(parseDateRange("2019-01-01"), "dateRange")
+  expect_error(parseDateRange(c("2012-01-01", "2015-13-01")), "YYYY-MM-DD")
+})
+
+test_that("checkSubsetAllowed passes at the levels dsBase allows subsetting", {
+  for (level in c("banana", "carrot", "permissive")) {
+    withr::local_options(datashield.privacyControlLevel = level)
+    expect_invisible(checkSubsetAllowed())
+  }
+})
+
+test_that("checkSubsetAllowed falls back to default.datashield.privacyControlLevel", {
+  withr::local_options(datashield.privacyControlLevel = NULL, default.datashield.privacyControlLevel = "banana")
+  expect_invisible(checkSubsetAllowed())
+})
+
+test_that("checkSubsetAllowed blocks stricter or unset levels", {
+  for (level in c("non-permissive", "avocado")) {
+    withr::local_options(datashield.privacyControlLevel = level)
+    expect_error(checkSubsetAllowed(), "BLOCKED")
+  }
+  withr::local_options(datashield.privacyControlLevel = NULL, default.datashield.privacyControlLevel = NULL)
+  expect_error(checkSubsetAllowed(), "BLOCKED")
+})

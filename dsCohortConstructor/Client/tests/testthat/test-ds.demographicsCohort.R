@@ -34,3 +34,7 @@ test_that("ds.demographicsCohort accepts one age range as a bare vector", {
     nativeDemographicsCount(ageRange = list(c(18, 64)))
   )
 })
+
+test_that("ds.demographicsCohort is blocked where the admin's privacy level forbids subsetting", {
+  expectBlocked(ds.demographicsCohort("cdm", "population", datasources = strictConns()))
+})
