@@ -19,11 +19,13 @@ o <- opalr::opal.login(
 )
 opalr::dsadmin.set_method(o, "cdmFromConDS", func = cdmFromConDS, type = "assign")
 opalr::dsadmin.set_option(o, "dsDarwin.cdm.path", "/data/delphi-100k.duckdb")
+opalr::dsadmin.set_option(o, "nfilter.tab", "5")
 
 # Rock can answer 404 for a moment after start: retry.
 for (attempt in 1:5) {
   published <- tryCatch({
     opalr::dsadmin.publish_package(o, "dsCohortConstructor")
+    opalr::dsadmin.publish_package(o, "dsOmopSketch")
     TRUE
   }, error = function(e) {
     message("publish attempt ", attempt, " failed: ", conditionMessage(e))
