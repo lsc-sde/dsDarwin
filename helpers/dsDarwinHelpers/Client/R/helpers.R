@@ -66,3 +66,24 @@ makeAssignWrapper <- function(serverFn) {
     invisible(NULL)
   }
 }
+
+#' Encode a vector for an aggregate call
+#'
+#' Opal runs only registered methods inside a call, and `c()` is an assign
+#' method, so a vector cannot reach an aggregate as `c(...)`. It goes as one
+#' comma-joined string; the server decodes it with
+#' `dsDarwinHelpers::decodeVector()`.
+#'
+#' @param x `NULL` or an atomic vector (e.g. table names, a `Date` pair).
+#' @return One string, `NA` written as `"NA"`; `NULL` for `NULL`.
+#' @export
+encodeVector <- function(x) {
+  if (is.null(x)) {
+    return(NULL)
+  }
+  values <- as.character(x)
+  if (any(grepl(",", values, fixed = TRUE))) {
+    stop("Values sent to the server must not contain a comma.", call. = FALSE)
+  }
+  paste(values, collapse = ",")
+}

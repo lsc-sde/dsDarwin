@@ -1,14 +1,14 @@
 # Server helpers called from inside the dsDarwin *DS functions (no inst/DATASHIELD of their own).
 #' Disclosure threshold for counts
 #'
-#' Reads the threshold the dsBase way: `nfilter.tab`, falling back to
-#' `default.nfilter.tab` (spec/constraints/disclosure-control.md). With
+#' Reads the admin's threshold through [dsBase::listDisclosureSettingsDS()]:
+#' `nfilter.tab`, falling back to `default.nfilter.tab` (ADR-0005). With
 #' neither set it stops: no result leaves the server without a threshold.
 #'
 #' @return The threshold, a single number.
 #' @export
 nfilterTab <- function() {
-  option <- getOption("nfilter.tab", getOption("default.nfilter.tab"))
+  option <- dsBase::listDisclosureSettingsDS()$nfilter.tab
   if (is.null(option)) {
     cli::cli_abort(c(
       "No disclosure threshold set.",
@@ -23,6 +23,20 @@ nfilterTab <- function() {
     ))
   }
   threshold
+}
+
+#' Check the admin's privacy control level allows subsetting
+#'
+#' For server functions that select people or records into a server object
+#' (cohort builders and filters). Same levels as the dsBase subsetting methods
+#' (`subsetDS`): `permissive`, `banana`, `carrot` (ADR-0005). Reads
+#' `datashield.privacyControlLevel`, falling back to
+#' `default.datashield.privacyControlLevel`; unset blocks.
+#'
+#' @return `NULL`, invisibly; stops with dsBase's `BLOCKED` error otherwise.
+#' @export
+checkSubsetAllowed <- function() {
+  dsBase::checkPermissivePrivacyControlLevel(c("permissive", "banana", "carrot"))
 }
 
 #' Check where a cohort may be written
@@ -82,4 +96,42 @@ applyDisclosureControl <- function(result) {
     }
   }
   result
+}
+
+#' Decode a vector sent to an aggregate method
+#'
+#' Opal refuses `c()` inside an aggregate call, so clients send a vector as
+#' one comma-joined string (`dsDarwinHelpersClient::encodeVector()`).
+#'
+#' @param x `NULL` or a single string, e.g. `"2012-01-01,NA"`.
+#' @return A character vector, `"NA"` as `NA`; `NULL` for `NULL`.
+#' @export
+decodeVector <- function(x) {
+  if (is.null(x)) {
+    return(NULL)
+  }
+  if (!is.character(x) || length(x) != 1) {
+    cli::cli_abort("A vector argument must arrive as one string, e.g. {.val a,b}.")
+  }
+  values <- strsplit(x, ",", fixed = TRUE)[[1]]
+  values[values == "NA"] <- NA
+  values
+}
+
+#' Parse a date range sent as ISO strings
+#'
+#' @param dateRange `NULL`, or two `"YYYY-MM-DD"` strings, `NA` for an open end.
+#' @return A `Date` pair, or `NULL`.
+#' @export
+parseDateRange <- function(dateRange) {
+  if (is.null(dateRange)) {
+    return(NULL)
+  }
+  dates <- as.Date(as.character(dateRange), format = "%Y-%m-%d")
+  if (length(dates) != 2 || any(is.na(dates) & !is.na(dateRange))) {
+    cli::cli_abort(
+      "{.arg dateRange} must be two {.code YYYY-MM-DD} dates or {.code NA}."
+    )
+  }
+  dates
 }
