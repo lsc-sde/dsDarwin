@@ -87,3 +87,40 @@ encodeVector <- function(x) {
   }
   paste(values, collapse = ",")
 }
+
+
+#' Assign an age group on the server for an aggregate call
+#'
+#' Opal runs `list()` and `c()` in assign calls only, so the age group is
+#' made on the server as `ageGroup` with [dsBaseClient::ds.make()] and the
+#' aggregate gets its name. Bands go as doubles: R writes `c(18L, 19L)` as
+#' `18:19`, and dsBase has no `:` method. Opal parses only syntactic labels
+#' (`young`, `age_0_19`); unlabelled bands get OmopSketch's labels.
+#'
+#' @param ageGroup `NULL`, one `c(lower, upper)` pair, or a list of them.
+#' @param datasources A list of `DSConnection`s, or `NULL` for the default ones.
+#' @return `AsSymbol("ageGroup")` to pass to [buildDSCall()]; `NULL` for `NULL`.
+#' @export
+assignAgeGroup <- function(ageGroup, datasources = NULL) {
+  if (is.null(ageGroup)) {
+    return(NULL)
+  }
+  if (is.numeric(ageGroup)) {
+    ageGroup <- list(ageGroup)
+  }
+  labels <- names(ageGroup)
+  bad <- labels[nzchar(labels) & make.names(labels) != labels]
+  if (length(bad) > 0) {
+    cli::cli_abort(c(
+      "Age group labels must be syntactic R names.",
+      x = "Opal cannot parse {.val {bad}}.",
+      i = "Use e.g. {.code age_0_19}, or no label for OmopSketch's own."
+    ))
+  }
+  dsBaseClient::ds.make(
+    deparse1(lapply(ageGroup, as.numeric)),
+    newobj = "ageGroup",
+    datasources = datasources
+  )
+  AsSymbol("ageGroup")
+}
