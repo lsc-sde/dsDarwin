@@ -44,7 +44,8 @@ summariseCustomObservationPeriod <- function(cdm,
   omopgenerics::logMessage(paste0("Building observation period ", name))
   # NOT DEVELOPED [step 9] ds.buildObservationPeriod -> buildObservationPeriodDS
   #   (dsOmopConstructor, assign). Stored as `cdm_op` so `cdm` keeps the
-  #   original observation_period. Blocked on: Inf through Opal.
+  #   original observation_period. Inf is no blocker: an assign takes it as
+  #   is (tested on Opal 2026-12-01). Needs the dsOmopConstructor pair.
   # ds.buildObservationPeriod(
   #   cdm = cdm,
   #   newobj = "cdm_op",
@@ -105,17 +106,7 @@ databaseCharacteristics <- function(cdm,
                                     inObservation,
                                     dateRange,
                                     datasources) {
-  ageGroup <- omopgenerics::validateAgeGroupArgument(ageGroup, multipleAgeGroup = FALSE)
-  if (!is.null(ageGroup)) {
-    # NOT DEVELOPED: HERON with ageGroup needs a pair that binds the general
-    #   and the age-group population cohorts on the server, and ageGroup in
-    #   ds.summariseObservationPeriod. Blocked on: nested lists and Inf
-    #   through Opal (encoding ADR candidate, iteration 9).
-    cli::cli_abort(c(
-      "{.arg ageGroup} is not supported yet.",
-      i = "HERON's released run uses {.code ageGroup = NULL}."
-    ))
-  }
+  omopgenerics::validateAgeGroupArgument(ageGroup, multipleAgeGroup = FALSE)
 
   startTime <- Sys.time()
   result <- list()
@@ -131,6 +122,9 @@ databaseCharacteristics <- function(cdm,
     cli::symbol$arrow_right, "Getting population characteristics"
   ))
   sexCohort <- if (sex) "Both"
+  # NOT DEVELOPED: with ageGroup HERON binds the general population and one
+  #   cohort per age range (omopgenerics::bind) into `population`. Only
+  #   step 5 reads them, so the general population is enough for now.
   ds.demographicsCohort(
     cdm = cdm,
     name = "population",
@@ -163,8 +157,9 @@ databaseCharacteristics <- function(cdm,
 
   # NOT DEVELOPED [step 5] ds.summariseCharacteristics ->
   #   summariseCharacteristicsDS (dsCohortCharacteristics, aggregate).
-  #   Blocked on: nested list through Opal; suppression of quantiles,
-  #   min/max and density estimates (#16).
+  #   The `estimates` list can likely go like ageGroup (assigned first with
+  #   ds.make; untested). Blocked on: suppression of quantiles, min/max and
+  #   density estimates (#16).
   # result$populationCharacteristics <- bindServers(
   #   ds.summariseCharacteristics(
   #     cohort = paste0(cdm, "$population"),
@@ -214,10 +209,12 @@ databaseCharacteristics <- function(cdm,
   cli::cli_inform(paste(
     cli::symbol$arrow_right, "Summarising observation period"
   ))
-  # [step 6] dsOmopSketch aggregate.
+  # [step 6] dsOmopSketch aggregate. ageGroup goes as given: the labels
+  #   validation adds ("0 to 19") cannot cross Opal.
   result$observationPeriod <- bindServers(ds.summariseObservationPeriod(
     cdm = cdm,
     sex = sex,
+    ageGroup = ageGroup,
     dateRange = dateRange,
     datasources = datasources
   ))
