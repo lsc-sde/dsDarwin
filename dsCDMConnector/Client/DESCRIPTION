@@ -1,0 +1,23 @@
+Package: dsCDMConnectorClient
+Title: DataSHIELD Client Functions for 'CDMConnector'
+Version: 0.0.0.0001
+Authors@R: person("dsDarwin", "contributors", role = c("aut", "cre"), email = "karectl@lthtr.nhs.uk")
+Description: Client-side DataSHIELD functions that wrap 'CDMConnector' from
+    DARWIN EU. Each one sends a call to the matching server function in
+    'dsCDMConnector'; the OMOP CDM reference stays on the servers.
+License: Apache License (>= 2)
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Imports:
+    dsDarwinHelpersClient
+Suggests:
+    DBI,
+    DSI,
+    DSLite,
+    dsCDMConnector,
+    omock,
+    omopgenerics,
+    testthat (>= 3.0.0),
+    withr
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.1
