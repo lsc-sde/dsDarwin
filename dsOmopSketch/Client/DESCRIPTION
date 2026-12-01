@@ -12,6 +12,7 @@ Roxygen: list(markdown = TRUE)
 Imports:
     dsDarwinHelpersClient
 Suggests:
+    dsBase,
     DSI,
     DSLite,
     dsOmopSketch,
