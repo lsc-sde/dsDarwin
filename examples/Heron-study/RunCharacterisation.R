@@ -103,7 +103,7 @@ if (length(result) == 0) {
     result,
     minCellCount = minCellCount,
     path = outputFolder,
-    fileName = "result_characterisation_dsDarwin_{date}.csv",
+    fileName = "result_characterisation_{cdm_name}_{date}.csv",
     logSqlPath = NULL
   )
 }
