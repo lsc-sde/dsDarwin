@@ -20,3 +20,24 @@ test_that("ds.summariseClinicalRecords sends HERON's vectors through an aggregat
 test_that("ds.summariseClinicalRecords refuses a table name with a comma", {
   expect_error(ds.summariseClinicalRecords("cdm", "a,b", datasources = conns), "comma")
 })
+
+test_that("ds.summariseClinicalRecords sends one age group", {
+  ageGroup <- list(c(0, 49), old = c(50, Inf))
+  out <- suppressWarnings(ds.summariseClinicalRecords(
+    "cdm",
+    omopTableName = "condition_occurrence",
+    conceptSummary = FALSE,
+    ageGroup = ageGroup,
+    datasources = conns
+  ))
+  native <- suppressWarnings(suppressMessages(
+    OmopSketch::summariseClinicalRecords(
+      nativeCdm(),
+      omopTableName = "condition_occurrence",
+      conceptSummary = FALSE,
+      ageGroup = ageGroup
+    )
+  ))
+  expectMatchesNative(out, native)
+  expect_true("old" %in% out$study1$strata_level)
+})

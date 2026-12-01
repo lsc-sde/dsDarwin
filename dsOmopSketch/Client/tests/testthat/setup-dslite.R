@@ -1,14 +1,12 @@
-# DSLite server with Opal's rules: c and list are assign methods only (dsBase),
-# nfilter.tab comes from the server. cdmFromConDS returns GiBleed.
+# DSLite server with Opal's rules: dsBase's methods (c and list are assign
+# methods only), nfilter.tab comes from the server. cdmFromConDS returns GiBleed.
 dslite.server <- DSLite::newDSLiteServer(
-  config = DSLite::defaultDSConfiguration(include = "dsOmopSketch")
+  config = DSLite::defaultDSConfiguration(include = c("dsBase", "dsOmopSketch"))
 )
 dslite.server$assignMethod(
   "cdmFromConDS",
   function() suppressMessages(omock::mockCdmFromDataset("GiBleed", source = "duckdb"))
 )
-dslite.server$assignMethod("c", "dsBase::vectorDS")
-dslite.server$assignMethod("list", "base::list")
 dslite.server$option("nfilter.tab", 5)
 dslite.server$option("default.datashield.privacyControlLevel", "'banana'")
 assign("dslite.server", dslite.server, envir = globalenv())

@@ -119,3 +119,22 @@ test_that("checkSubsetAllowed blocks stricter or unset levels", {
   withr::local_options(datashield.privacyControlLevel = NULL, default.datashield.privacyControlLevel = NULL)
   expect_error(checkSubsetAllowed(), "BLOCKED")
 })
+
+test_that("checkAgeGroup accepts NULL and lists of numeric pairs, with names", {
+  expect_null(checkAgeGroup(NULL))
+  expect_null(checkAgeGroup(list(c(0, 17), old = c(18, Inf))))
+  expect_null(checkAgeGroup(list(age = list(kids = c(0, 17)), broad = list(c(0, Inf)))))
+})
+
+test_that("checkAgeGroup refuses other objects without printing them", {
+  for (bad in list(c(41.7, 42.3, 43.9), list(c(42.3, 41.7)), list("41.7"), data.frame(x = c(41.7, 42.3)))) {
+    err <- tryCatch(checkAgeGroup(bad), error = conditionMessage)
+    expect_match(err, "valid age group")
+    expect_false(grepl("41|42|43", err))
+  }
+})
+
+test_that("checkAgeGroup refuses several groups when only one is allowed", {
+  several <- list(age = list(c(0, 17)), broad = list(c(0, 64)))
+  expect_error(checkAgeGroup(several, multipleAgeGroup = FALSE), "valid age group")
+})

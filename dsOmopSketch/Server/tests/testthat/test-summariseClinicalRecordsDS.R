@@ -26,3 +26,25 @@ test_that("summariseClinicalRecordsDS hides small concept counts", {
   ))
   expect_gt(suppressedCounts(out), 0)
 })
+
+test_that("summariseClinicalRecordsDS passes one age group", {
+  withr::local_options(nfilter.tab = 5)
+  cdm <- gibleedCdm()
+  ageGroup <- list(c(0, 49), old = c(50, Inf))
+  native <- suppressWarnings(suppressMessages(
+    OmopSketch::summariseClinicalRecords(
+      cdm,
+      omopTableName = "condition_occurrence",
+      conceptSummary = FALSE,
+      ageGroup = ageGroup
+    )
+  ))
+  out <- suppressWarnings(suppressMessages(summariseClinicalRecordsDS(
+    cdm,
+    omopTableName = "condition_occurrence",
+    conceptSummary = FALSE,
+    ageGroup = ageGroup
+  )))
+  expectSameResult(out, nativeSuppressed(native, 5))
+  expect_true("old" %in% out$strata_level)
+})

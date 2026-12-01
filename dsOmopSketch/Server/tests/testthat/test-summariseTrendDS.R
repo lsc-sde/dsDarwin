@@ -36,3 +36,23 @@ test_that("summariseTrendDS hides small yearly counts", {
   out <- suppressMessages(summariseTrendDS(gibleedCdm(), event = "drug_exposure", interval = "years"))
   expect_gt(suppressedCounts(out), 0)
 })
+
+test_that("summariseTrendDS passes an age group with labels and Inf", {
+  withr::local_options(nfilter.tab = 5)
+  cdm <- gibleedCdm()
+  ageGroup <- list(young = c(0, 49), old = c(50, Inf))
+  native <- suppressMessages(OmopSketch::summariseTrend(
+    cdm,
+    episode = "observation_period",
+    interval = "years",
+    ageGroup = ageGroup
+  ))
+  out <- suppressMessages(summariseTrendDS(
+    cdm,
+    episode = "observation_period",
+    interval = "years",
+    ageGroup = ageGroup
+  ))
+  expectSameResult(out, nativeSuppressed(native, 5))
+  expect_true(all(c("young", "old") %in% out$strata_level))
+})
