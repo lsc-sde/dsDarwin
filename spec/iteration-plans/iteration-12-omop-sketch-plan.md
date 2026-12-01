@@ -29,7 +29,7 @@ for #16.
 ## Non-goals
 
 - `ageGroup` (a nested list; HERON passes `NULL`) and `estimates` (HERON uses the default): left out of the client,
-  OmopSketch defaults apply. Add with the encoding ADR.
+  OmopSketch defaults apply. Added 2026-12-01: `ageGroup` via `dsBaseClient::ds.make()`, `estimates` via `encodeVector()`.
 - Steps 6 and 8 inside `summariseCustomObservationPeriod()`: they need `cdm_op` from step 9 (OmopConstructor).
 - A new disclosure rule (#16). Edge cases are listed, not fixed.
 - Dropping empty tables on the server: OmopSketch 1.1.0 already skips them with a warning (probed on GiBleed).
