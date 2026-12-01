@@ -118,6 +118,26 @@ decodeVector <- function(x) {
   values
 }
 
+# CheckAgeGroup needd mostly to check the if error messages is not conatining the sensetive information
+checkAgeGroup <- function(ageGroup, multipleAgeGroup = TRUE) {
+  tryCatch(
+    omopgenerics::validateAgeGroupArgument(
+      ageGroup,
+      multipleAgeGroup = multipleAgeGroup
+    ),
+    error = function(e) {
+      cli::cli_abort(
+        c(
+          "{.arg ageGroup} is not a valid age group.",
+          i = "Use a list of non-overlapping {.code c(lower, upper)} pairs."
+        ),
+        call = NULL
+      )
+    }
+  )
+  invisible(NULL)
+}
+
 #' Parse a date range sent as ISO strings
 #'
 #' @param dateRange `NULL`, or two `"YYYY-MM-DD"` strings, `NA` for an open end.
