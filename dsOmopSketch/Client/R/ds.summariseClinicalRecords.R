@@ -1,12 +1,12 @@
 #' Summarise clinical tables on each server
 #'
-#' Client side of [OmopSketch::summariseClinicalRecords()], without `ageGroup`.
+#' Client side of [OmopSketch::summariseClinicalRecords()].
 #' Empty tables are skipped on the server.
 #'
-#' @details Sends an **aggregate** request. `omopTableName`,
-#'   `recordsPerPerson` and `dateRange` cross Opal as one comma-joined string
-#'   each: Opal does not run `c()` inside an aggregate. Each server suppresses
-#'   counts below its `nfilter.tab` before returning.
+#' @details Sends an **aggregate** request; each server suppresses counts below
+#'   its `nfilter.tab`. Vectors go as comma-joined strings, `ageGroup` is
+#'   assigned on the server first with
+#'   [dsDarwinHelpersClient::assignAgeGroup()].
 #'   Server function called: \code{summariseClinicalRecordsDS}
 #'
 #' @inheritParams ds.summariseObservationPeriod
@@ -14,6 +14,8 @@
 #' @param recordsPerPerson Estimates of records per person.
 #' @param conceptSummary,missingData,quality,sex `TRUE` or `FALSE`, as in
 #'   OmopSketch.
+#' @param ageGroup `NULL` or one age group, e.g.
+#'   `list(c(0, 17), old = c(18, Inf))`.
 #' @return A list with one `summarised_result` per server.
 #' @examples
 #' \dontrun{
@@ -33,6 +35,7 @@ ds.summariseClinicalRecords <- function(cdm = "cdm",
                                         missingData = TRUE,
                                         quality = TRUE,
                                         sex = FALSE,
+                                        ageGroup = NULL,
                                         dateRange = NULL,
                                         datasources = NULL) {
   wrapper <- dsDarwinHelpersClient::makeAggregateWrapper("summariseClinicalRecordsDS")
@@ -45,6 +48,7 @@ ds.summariseClinicalRecords <- function(cdm = "cdm",
     missingData = missingData,
     quality = quality,
     sex = sex,
+    ageGroup = dsDarwinHelpersClient::assignAgeGroup(ageGroup, datasources),
     dateRange = dsDarwinHelpersClient::encodeVector(dateRange)
   )
 }

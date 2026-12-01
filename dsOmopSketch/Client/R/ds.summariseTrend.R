@@ -1,17 +1,19 @@
 #' Summarise trends over time on each server
 #'
-#' Client side of [OmopSketch::summariseTrend()], without `ageGroup`.
+#' Client side of [OmopSketch::summariseTrend()].
 #'
-#' @details Sends an **aggregate** request. `event`, `episode`, `output` and
-#'   `dateRange` cross Opal as one comma-joined string each: Opal does not run
-#'   `c()` inside an aggregate. Each server suppresses counts below its
-#'   `nfilter.tab` before returning.
+#' @details Sends an **aggregate** request; each server suppresses counts below
+#'   its `nfilter.tab`. Vectors go as comma-joined strings, `ageGroup` is
+#'   assigned on the server first with
+#'   [dsDarwinHelpersClient::assignAgeGroup()].
 #'   Server function called: \code{summariseTrendDS}
 #'
 #' @inheritParams ds.summariseObservationPeriod
 #' @param event,episode `NULL` or names of OMOP tables.
 #' @param output What to count, e.g. `c("record", "person-days")`.
 #' @param interval `"overall"`, `"years"`, `"quarters"` or `"months"`.
+#' @param ageGroup `NULL` or an age group, e.g.
+#'   `list(c(0, 17), old = c(18, Inf))`.
 #' @param sex,inObservation `TRUE` or `FALSE`, as in OmopSketch.
 #' @return A list with one `summarised_result` per server.
 #' @examples
@@ -30,6 +32,7 @@ ds.summariseTrend <- function(cdm = "cdm",
                               episode = NULL,
                               output = "record",
                               interval = "overall",
+                              ageGroup = NULL,
                               sex = FALSE,
                               inObservation = FALSE,
                               dateRange = NULL,
@@ -42,6 +45,7 @@ ds.summariseTrend <- function(cdm = "cdm",
     episode = dsDarwinHelpersClient::encodeVector(episode),
     output = dsDarwinHelpersClient::encodeVector(output),
     interval = interval,
+    ageGroup = dsDarwinHelpersClient::assignAgeGroup(ageGroup, datasources),
     sex = sex,
     inObservation = inObservation,
     dateRange = dsDarwinHelpersClient::encodeVector(dateRange)
