@@ -31,6 +31,7 @@ dsDarwin/
 ├── dsCohortConstructor/   # wraps CohortConstructor; folder = server package name
 │   ├── Client/            # client R package dsCohortConstructorClient: ds.* functions
 │   └── Server/            # server R package dsCohortConstructor: *DS assign/aggregate functions, baked into the Rock image
+├── dsCohortCharacteristics/ # wraps CohortCharacteristics (summariseCharacteristics, HERON step 5)
 ├── ds<DarwinPackage>/     # same Client/Server pair per wrapped DARWIN package
 ├── helpers/
 │   └── dsDarwinHelpers/   # shared by every pair: Server (disclosure control, argument checks), Client (call building, assign/aggregate wrappers)
