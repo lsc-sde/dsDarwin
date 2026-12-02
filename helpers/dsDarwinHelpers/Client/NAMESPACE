@@ -2,8 +2,8 @@
 
 export(AsSymbol)
 export(assignAgeGroup)
+export(assignValue)
 export(buildDSCall)
-export(encodeVector)
 export(findConnections)
 export(makeAggregateWrapper)
 export(makeAssignWrapper)
