@@ -28,6 +28,7 @@ Every wrapped function becomes a pair:
 ```
 dsDarwin/
 ├── .agents/skills/        # shared agent skills; .claude/skills symlinks here
+├── dsCDMConnector/        # wraps CDMConnector: ds.cdmFromCon() -> cdmFromConDS() builds the session `cdm` from the admin's option dsDarwin.cdm.path
 ├── dsCohortConstructor/   # wraps CohortConstructor; folder = server package name
 │   ├── Client/            # client R package dsCohortConstructorClient: ds.* functions
 │   └── Server/            # server R package dsCohortConstructor: *DS assign/aggregate functions, baked into the Rock image
@@ -63,7 +64,7 @@ Each `Client/` and `Server/` folder is a standalone R package. Build, check and 
 
 ## Build, check, test
 
-Run these from the repo root, once per package (`helpers/dsDarwinHelpers/Server`, `helpers/dsDarwinHelpers/Client`, `dsCohortConstructor/Server`, `dsCohortConstructor/Client`; install the helpers first):
+Run these from the repo root, once per package (`helpers/dsDarwinHelpers/Server`, `helpers/dsDarwinHelpers/Client`, `dsCDMConnector/Server`, `dsCDMConnector/Client`, `dsCohortConstructor/Server`, `dsCohortConstructor/Client`; install the helpers first):
 
 ```sh
 Rscript -e 'devtools::document("dsCohortConstructor/Server")'   # roxygen -> NAMESPACE, man/
