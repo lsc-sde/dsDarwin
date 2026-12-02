@@ -14,8 +14,6 @@
 #' @export
 conceptCohortDS <- function(cdm, conceptName, conceptId, name) {
   dsDarwinHelpers::checkSubsetAllowed()
-  dsDarwinHelpers::checkCohortTarget(cdm, name)
-
 
   # TODO: conceptName and name are not validated yet.
   if (!is.numeric(conceptId) || length(conceptId) != 1 || is.na(conceptId) ||
