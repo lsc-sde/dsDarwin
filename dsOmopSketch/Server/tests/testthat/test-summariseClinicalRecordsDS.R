@@ -9,9 +9,9 @@ test_that("summariseClinicalRecordsDS matches OmopSketch for decoded table names
   )))
   out <- suppressWarnings(suppressMessages(summariseClinicalRecordsDS(
     cdm,
-    omopTableName = "condition_occurrence,death",
-    recordsPerPerson = "median,min,max",
-    dateRange = "NA,NA"
+    omopTableName = c("condition_occurrence", "death"),
+    recordsPerPerson = c("median", "min", "max"),
+    dateRange = c(NA, NA)
   )))
   expectSameResult(out, nativeSuppressed(native, 5))
   expect_setequal(unique(out$group_level), "condition_occurrence")
