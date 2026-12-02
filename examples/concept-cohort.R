@@ -2,28 +2,21 @@
 # Run after `cd deploy && tilt up` with the client packages installed. Safe to rerun.
 
 library(DSOpal)
+library(dsCDMConnectorClient)
 library(dsCohortConstructorClient)
 url <- Sys.getenv("OPAL_URL", "http://localhost:8880")
-
-# CDM attached read-only; cohorts go to the in-memory `main`.
-cdmFromConDS <- function() {
-  path <- getOption("dsDarwin.cdm.path")
-  con <- DBI::dbConnect(duckdb::duckdb())
-  DBI::dbExecute(con, paste("ATTACH", DBI::dbQuoteString(con, path), "AS cdm (READ_ONLY)"))
-  CDMConnector::cdmFromCon(con, cdmSchema = c(catalog = "cdm", schema = "main"), writeSchema = "main")
-}
 
 # Admin - opalr
 o <- opalr::opal.login(
   Sys.getenv("OPAL_ADMIN_USER"), Sys.getenv("OPAL_ADMIN_PASSWORD"), url = url
 )
-opalr::dsadmin.set_method(o, "cdmFromConDS", func = cdmFromConDS, type = "assign")
 opalr::dsadmin.set_option(o, "dsDarwin.cdm.path", "/data/delphi-100k.duckdb")
 opalr::dsadmin.set_option(o, "nfilter.tab", "5")
 
 # Rock can answer 404 for a moment after start: retry.
 for (attempt in 1:5) {
   published <- tryCatch({
+    opalr::dsadmin.publish_package(o, "dsCDMConnector")
     opalr::dsadmin.publish_package(o, "dsCohortConstructor")
     opalr::dsadmin.publish_package(o, "dsOmopSketch")
     TRUE
@@ -57,7 +50,7 @@ builder$append(
 )
 conns <- DSI::datashield.login(builder$build())
 
-DSI::datashield.assign.expr(conns, "cdm", quote(cdmFromConDS()))
+ds.cdmFromCon(datasources = conns)
 
 # Chronic kidney disease (46271022), Delphi only.
 ds.conceptCohort("cdm", list(ckd = 46271022), "ckd" , datasources = conns)

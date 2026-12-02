@@ -1,23 +1,28 @@
 # This code demonstration of cdm object and aggregated results
 
 library(DSOpal)
+library(dsCDMConnectorClient)
 url <- Sys.getenv("OPAL_URL", "http://localhost:8880")
-
-
-# Helper function - Need to register to Rock 
-cdmFromConDS <- function() {
-    path <- getOption("dsDarwin.cdm.path")
-    con <- DBI::dbConnect(duckdb::duckdb())
-    DBI::dbExecute(con, paste("ATTACH", DBI::dbQuoteString(con, path), "AS cdm (READ_ONLY)"))
-    CDMConnector::cdmFromCon(con, cdmSchema = c(catalog = "cdm", schema = "main"), writeSchema = "main")
-}
 
 # Admin - opalr
 o <- opalr::opal.login(
   Sys.getenv("OPAL_ADMIN_USER"), Sys.getenv("OPAL_ADMIN_PASSWORD"), url = url
 )
-opalr::dsadmin.set_method(o, "cdmFromConDS", func = cdmFromConDS, type = "assign")
 opalr::dsadmin.set_option(o, "dsDarwin.cdm.path", "/data/delphi-100k.duckdb") # Same as profile
+
+# Rock can answer 404 for a moment after start: retry.
+for (attempt in 1:5) {
+  published <- tryCatch({
+    opalr::dsadmin.publish_package(o, "dsCDMConnector")
+    TRUE
+  }, error = function(e) {
+    message("publish attempt ", attempt, " failed: ", conditionMessage(e))
+    FALSE
+  })
+  if (published) break
+  Sys.sleep(2)
+}
+stopifnot(published)
 
 if (!opalr::oadmin.user_exists(o, Sys.getenv("OPAL_ANALYST_USER"))) {
   opalr::oadmin.user_add(
@@ -41,7 +46,7 @@ builder$append(
 )
 con <- DSI::datashield.login(builder$build())
 
-DSI::datashield.assign.expr(con, "cdm", quote(cdmFromConDS()))
+ds.cdmFromCon(datasources = con)
 
 # Allowed: a published aggregate method. Only the class comes back.
 print(DSI::datashield.aggregate(con, quote(classDS("cdm"))))

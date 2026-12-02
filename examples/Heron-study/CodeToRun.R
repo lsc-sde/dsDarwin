@@ -5,9 +5,10 @@
 # spec/iteration-plans/iteration-9-heron-study-plan.md
 #
 # Needs on each server (Opal admin, admin block of examples/concept-cohort.R):
-#   - server packages published: dsCohortConstructor, dsOmopSketch; later
+#   - server packages published: dsCDMConnector, dsCohortConstructor,
+#     dsOmopSketch; later
 #     dsCohortCharacteristics, dsOmopConstructor
-#   - assign method cdmFromConDS + option dsDarwin.cdm.path
+#   - option dsDarwin.cdm.path (read by dsCDMConnector's cdmFromConDS)
 #     (later an Opal resource, ADR-0003)
 # Server session objects:
 #   cdm             cdm_reference: CDM attached read-only, cohorts written to
@@ -18,6 +19,7 @@
 # and exported.
 
 library(DSOpal)
+library(dsCDMConnectorClient)
 library(dsCohortConstructorClient)
 library(dsOmopSketchClient)
 # library(dsCohortCharacteristicsClient) # NOT DEVELOPED [step 5]
@@ -48,7 +50,7 @@ builder$append(
 )
 conns <- DSI::datashield.login(builder$build())
 
-DSI::datashield.assign.expr(conns, "cdm", quote(cdmFromConDS()))
+ds.cdmFromCon(datasources = conns)
 
 # Applied again at export; each server has already suppressed with its own
 # threshold (#16).
