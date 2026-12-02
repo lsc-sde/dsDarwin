@@ -8,8 +8,8 @@ Names of packages and functions: [conventions.md](conventions.md).
 - A wrapped function holds only what is specific to it: how its arguments map to the server call, and the DARWIN
   function it runs. Everything shared comes from `dsDarwinHelpersClient` (client) and `dsDarwinHelpers` (server).
 - Client functions send their call through `makeAssignWrapper()` or `makeAggregateWrapper()`.
-- Server functions use the helpers for checks and disclosure control (e.g. `checkCohortTarget()`, `checkSubsetAllowed()`,
-  `applyDisclosureControl()`, `decodeVector()`); see [disclosure-control.md](disclosure-control.md).
+- Server functions use the helpers for checks and disclosure control (e.g. `checkCohortTable()`, `checkSubsetAllowed()`,
+  `applyDisclosureControl()`, `parseDateRange()`); see [disclosure-control.md](disclosure-control.md).
 - Shared code that no helper has yet goes into a new helper, with its tests, not into the pair.
 
 ## File by assign or aggregate
