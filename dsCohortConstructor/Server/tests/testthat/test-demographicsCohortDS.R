@@ -65,3 +65,8 @@ test_that("demographicsCohortDS validates before creating a cohort", {
   }
   expect_error(demographicsCohortDS(cdm, "population", sex = "unknown"), "sex")
 })
+
+test_that("demographicsCohortDS is blocked when the admin's privacy level forbids subsetting", {
+  withr::local_options(datashield.privacyControlLevel = "non-permissive")
+  expect_error(demographicsCohortDS(gibleedCdm(), "population"), "BLOCKED")
+})

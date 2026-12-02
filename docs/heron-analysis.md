@@ -230,8 +230,10 @@ or DataSHIELD `nfilter.tab`, is #16; dsBase's default `nfilter.tab` is 3, HERON 
 - Error messages must not carry data values.
 
 **Arguments through Opal.** HERON passes `dateRange` (dates), `collapseDays`/`persistenceDays` (numbers, `Inf`), table
-name vectors, `ageGroup` lists. Opal's parser accepts simple values only, so vectors and lists need an encoding the
-server validates.
+name vectors, `ageGroup` lists. Opal runs `c()` and `list()` in **assign** calls only (dsBase registers them as assign
+methods), and `Inf` is a base constant, so an assign takes all of these as they are. An **aggregate** gets a flat vector
+as one comma-joined string (`encodeVector()`), and a list by assigning it first and passing its name (`dsBaseClient::ds.make()`,
+e.g. `ageGroup`). Tested on the local Opal, 2026-12-01.
 
 **Wrap granularity.** One aggregate per DARWIN `summarise*` function (conventions, ADR-0002) keeps functions small and
 reusable, but HERON becomes ~20 round trips. A single HERON-level aggregate would be one call but study-specific.

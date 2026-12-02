@@ -17,3 +17,7 @@ test_that("ds.trimToDateRange takes ISO strings and c(NA, NA)", {
   ds.trimToDateRange("cdm", "to_trim", c("2030-01-01", NA), datasources = conns)
   expect_identical(serverSubjects("to_trim"), 0L)
 })
+
+test_that("ds.trimToDateRange is blocked where the admin's privacy level forbids subsetting", {
+  expectBlocked(ds.trimToDateRange("cdm", "population", c(NA, NA), datasources = strictConns()))
+})

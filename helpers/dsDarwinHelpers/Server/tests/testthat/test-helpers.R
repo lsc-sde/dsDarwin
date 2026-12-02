@@ -74,3 +74,67 @@ test_that("checkCohortTarget accepts a new or cohort name, refuses a non-cdm or 
   expect_error(checkCohortTarget(cdm, "person"), "CDM table")
   expect_error(checkCohortTarget(unclass(cdm), "new"), "cdm_reference")
 })
+
+test_that("decodeVector splits a transmit string and restores NA", {
+  expect_identical(decodeVector("a,b"), c("a", "b"))
+  expect_identical(decodeVector("2012-01-01,NA"), c("2012-01-01", NA))
+  expect_identical(decodeVector("person-days"), "person-days")
+  expect_null(decodeVector(NULL))
+})
+
+test_that("decodeVector refuses anything but one string", {
+  expect_error(decodeVector(c("a", "b")), "one string")
+  expect_error(decodeVector(1), "one string")
+})
+
+test_that("parseDateRange turns two ISO strings or NA into Dates", {
+  expect_identical(parseDateRange(c("2012-01-01", NA)), as.Date(c("2012-01-01", NA)))
+  expect_identical(parseDateRange(c(NA, NA)), as.Date(c(NA, NA)))
+  expect_null(parseDateRange(NULL))
+})
+
+test_that("parseDateRange refuses malformed ranges", {
+  expect_error(parseDateRange(c("01/01/2019", NA)), "YYYY-MM-DD")
+  expect_error(parseDateRange("2019-01-01"), "dateRange")
+  expect_error(parseDateRange(c("2012-01-01", "2015-13-01")), "YYYY-MM-DD")
+})
+
+test_that("checkSubsetAllowed passes at the levels dsBase allows subsetting", {
+  for (level in c("banana", "carrot", "permissive")) {
+    withr::local_options(datashield.privacyControlLevel = level)
+    expect_invisible(checkSubsetAllowed())
+  }
+})
+
+test_that("checkSubsetAllowed falls back to default.datashield.privacyControlLevel", {
+  withr::local_options(datashield.privacyControlLevel = NULL, default.datashield.privacyControlLevel = "banana")
+  expect_invisible(checkSubsetAllowed())
+})
+
+test_that("checkSubsetAllowed blocks stricter or unset levels", {
+  for (level in c("non-permissive", "avocado")) {
+    withr::local_options(datashield.privacyControlLevel = level)
+    expect_error(checkSubsetAllowed(), "BLOCKED")
+  }
+  withr::local_options(datashield.privacyControlLevel = NULL, default.datashield.privacyControlLevel = NULL)
+  expect_error(checkSubsetAllowed(), "BLOCKED")
+})
+
+test_that("checkAgeGroup accepts NULL and lists of numeric pairs, with names", {
+  expect_null(checkAgeGroup(NULL))
+  expect_null(checkAgeGroup(list(c(0, 17), old = c(18, Inf))))
+  expect_null(checkAgeGroup(list(age = list(kids = c(0, 17)), broad = list(c(0, Inf)))))
+})
+
+test_that("checkAgeGroup refuses other objects without printing them", {
+  for (bad in list(c(41.7, 42.3, 43.9), list(c(42.3, 41.7)), list("41.7"), data.frame(x = c(41.7, 42.3)))) {
+    err <- tryCatch(checkAgeGroup(bad), error = conditionMessage)
+    expect_match(err, "valid age group")
+    expect_false(grepl("41|42|43", err))
+  }
+})
+
+test_that("checkAgeGroup refuses several groups when only one is allowed", {
+  several <- list(age = list(c(0, 17)), broad = list(c(0, 64)))
+  expect_error(checkAgeGroup(several, multipleAgeGroup = FALSE), "valid age group")
+})
