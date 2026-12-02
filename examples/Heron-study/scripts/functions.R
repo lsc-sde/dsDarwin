@@ -42,48 +42,40 @@ summariseCustomObservationPeriod <- function(cdm,
                                              name,
                                              datasources) {
   omopgenerics::logMessage(paste0("Building observation period ", name))
-  # NOT DEVELOPED [step 9] ds.buildObservationPeriod -> buildObservationPeriodDS
-  #   (dsOmopConstructor, assign). Stored as `cdm_op` so `cdm` keeps the
-  #   original observation_period. Inf is no blocker: an assign takes it as
-  #   is (tested on Opal 2026-12-01). Needs the dsOmopConstructor pair.
-  # ds.buildObservationPeriod(
-  #   cdm = cdm,
-  #   newobj = "cdm_op",
-  #   collapseDays = collapseDays,
-  #   persistenceDays = persistenceDays,
-  #   datasources = datasources
-  # )
-  res1 <- NULL
-  res2 <- NULL
+  # Stored as `cdm_op` so `cdm` keeps the original observation_period.
+  ds.buildObservationPeriod(
+    cdm = cdm,
+    newobj = "cdm_op",
+    collapseDays = collapseDays,
+    persistenceDays = persistenceDays,
+    datasources = datasources
+  )
 
   omopgenerics::logMessage(paste0(
     "Summarise observation period table: ", name
   ))
-  # [step 6] ds.summariseObservationPeriod is developed; waits for `cdm_op`
-  #   (step 9).
-  # res1 <- bindServers(ds.summariseObservationPeriod(
-  #   cdm = "cdm_op",
-  #   byOrdinal = TRUE,
-  #   sex = FALSE,
-  #   dateRange = dateRange,
-  #   quality = FALSE,
-  #   missingData = FALSE,
-  #   datasources = datasources
-  # ))
+  res1 <- bindServers(ds.summariseObservationPeriod(
+    cdm = "cdm_op",
+    byOrdinal = TRUE,
+    sex = FALSE,
+    dateRange = dateRange,
+    quality = FALSE,
+    missingData = FALSE,
+    datasources = datasources
+  ))
 
   omopgenerics::logMessage(paste0(
     "Summarise trends of observation period: ", name
   ))
-  # [step 8] ds.summariseTrend is developed; waits for `cdm_op` (step 9).
-  # res2 <- bindServers(ds.summariseTrend(
-  #   cdm = "cdm_op",
-  #   sex = FALSE,
-  #   episode = "observation_period",
-  #   interval = "years",
-  #   output = c("record", "person", "person-days", "age"),
-  #   dateRange = dateRange,
-  #   datasources = datasources
-  # ))
+  res2 <- bindServers(ds.summariseTrend(
+    cdm = "cdm_op",
+    sex = FALSE,
+    episode = "observation_period",
+    interval = "years",
+    output = c("record", "person", "person-days", "age"),
+    dateRange = dateRange,
+    datasources = datasources
+  ))
 
   result <- Filter(Negate(is.null), list(
     addObservationPeriodName(res1, name),
