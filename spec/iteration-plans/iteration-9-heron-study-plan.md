@@ -31,9 +31,9 @@ functions still to wrap are visible in the place they are called, in the order t
 | 1 | `ds.summariseOmopSnapshot` → `summariseOmopSnapshotDS` | dsOmopSketch (new) | aggregate | done ([iteration 12](iteration-12-omop-sketch-plan.md)) |
 | 2 | `ds.summarisePerson` → `summarisePersonDS` | dsOmopSketch | aggregate | done (iteration 12) |
 | 3 | `ds.renameCohort` → `renameCohortDS` | dsCohortConstructor | assign | nothing: scalars only |
-| – | **gate: argument encoding through Opal** (character vectors, nested lists, `Inf`; Date vectors go as ISO strings, iteration 11) | | | resolved 2026-12-01: assigns take them as they are; aggregates get flat vectors via `encodeVector()`, lists assigned first with `dsBaseClient::ds.make()` and passed by name |
+| – | **gate: argument encoding through Opal** (character vectors, nested lists, `Inf`; Date vectors go as ISO strings, iteration 11) | | | resolved 2026-12-01: assigns take them as they are; aggregates get vectors and lists assigned first with `dsBaseClient::ds.make()` (`assignValue()`, 2026-12-02) and passed by name |
 | 4 | `ds.trimToDateRange` → `trimToDateRangeDS` | dsCohortConstructor | assign | done ([iteration 11](iteration-11-trim-to-date-range-plan.md)) |
-| 5 | `ds.summariseCharacteristics` → `summariseCharacteristicsDS` | dsCohortCharacteristics (new) | aggregate | `estimates` list; quantiles/density suppression |
+| 5 | `ds.summariseCharacteristics` → `summariseCharacteristicsDS` | dsCohortCharacteristics (new) | aggregate | done ([iteration 14](iteration-14-cohort-characteristics-design.md)); extremes/density go to #16 |
 | 6 | `ds.summariseObservationPeriod` → `summariseObservationPeriodDS` | dsOmopSketch | aggregate | done (iteration 12); the `cdm_op` call waits for step 9 |
 | 7 | `ds.summariseClinicalRecords` → `summariseClinicalRecordsDS` | dsOmopSketch | aggregate | done (iteration 12) |
 | 8 | `ds.summariseTrend` → `summariseTrendDS` | dsOmopSketch | aggregate | done (iteration 12); the `cdm_op` call waits for step 9 |
