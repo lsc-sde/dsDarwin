@@ -7,3 +7,6 @@ OPAL_ADMIN_USER=administrator
 OPAL_ADMIN_PASSWORD=password
 OPAL_ANALYST_USER=analyst
 OPAL_ANALYST_PASSWORD=Password1@
+
+# CDM file inside Rock (default /data/delphi-100k.duckdb)
+DSDARWIN_CDM_PATH=/data/delphi-100k.duckdb
