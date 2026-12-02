@@ -52,7 +52,7 @@ Non-goals: `buildDrugEra`, `buildAchillesTables`, `collapseRecords`.
 **Update 2026-12-02 (found on Opal):** with `writeSchema = "main"` the build failed (`Catalog Error: Table with name
 observation_period does not exist`): CDMConnector's `listTables(schema = "main")` also sees the read-only
 `cdm.main.observation_period`, so `compute()` tries to drop a table the in-memory `main` doesn't have. `cdmFromConDS`
-now uses `writeSchema = c(catalog = "memory", schema = "main")` (`examples/setup-opal.R`, `examples/cdm-test.R`);
+now uses `writeSchema = c(catalog = "memory", schema = "main")` (`deploy/scripts/setup-opal.R`, `examples/cdm-test.R`);
 an Opal set up before this needs the method set again. Pinned by the server test on a read-only attached GiBleed.
 
 ## Tests (GiBleed)
