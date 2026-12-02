@@ -155,25 +155,21 @@ databaseCharacteristics <- function(cdm,
   #   ds.addSexQuery(cohort = paste0(cdm, "$population"), datasources = datasources)
   # }
 
-  # NOT DEVELOPED [step 5] ds.summariseCharacteristics ->
-  #   summariseCharacteristicsDS (dsCohortCharacteristics, aggregate).
-  #   The `estimates` list can likely go like ageGroup (assigned first with
-  #   ds.make; untested). Blocked on: suppression of quantiles, min/max and
-  #   density estimates (#16).
-  # result$populationCharacteristics <- bindServers(
-  #   ds.summariseCharacteristics(
-  #     cohort = paste0(cdm, "$population"),
-  #     estimates = list(
-  #       date = c("min", "q25", "median", "q75", "max"),
-  #       numeric = c(
-  #         "min", "q25", "median", "q75", "max", "mean", "sd", "density"
-  #       ),
-  #       categorical = c("count", "percentage"),
-  #       binary = c("count", "percentage")
-  #     ),
-  #     datasources = datasources
-  #   )
-  # )
+  # [step 5] dsCohortCharacteristics aggregate. `estimates` is made on the
+  #   server with ds.make first (assignValue), as ageGroup is.
+  result$populationCharacteristics <- bindServers(ds.summariseCharacteristics(
+    cdm = cdm,
+    cohort = "population",
+    estimates = list(
+      date = c("min", "q25", "median", "q75", "max"),
+      numeric = c(
+        "min", "q25", "median", "q75", "max", "mean", "sd", "density"
+      ),
+      categorical = c("count", "percentage"),
+      binary = c("count", "percentage")
+    ),
+    datasources = datasources
+  ))
 
   cli::cli_inform(paste(cli::symbol$arrow_right, "Summarising person table"))
   # [step 2] dsOmopSketch aggregate.
@@ -185,7 +181,7 @@ databaseCharacteristics <- function(cdm,
   cli::cli_inform(paste(
     cli::symbol$arrow_right, "Summarising clinical records"
   ))
-  # [step 7] Vectors cross Opal as one comma-joined string; OmopSketch
+  # [step 7] Vectors are made on the server first (assignValue); OmopSketch
   # skips empty tables, so the tables missing from the result are the empty
   # ones (HERON's isTableEmpty() message).
   clinicalRecords <- ds.summariseClinicalRecords(
@@ -202,7 +198,8 @@ databaseCharacteristics <- function(cdm,
   #Essentially isEmptyTable() function 
   for (server in names(clinicalRecords)) {
     covered <- intersect(omopTableName, clinicalRecords[[server]]$group_level)
-    cli::cli_inform("{server}: the characterisation will focus on the following OMOP tables: {covered}")
+    cli::cli_inform("{server}: the characterisation will focus on 
+    the following OMOP tables: {covered}")
   }
   result$clinicalRecords <- bindServers(clinicalRecords)
 
