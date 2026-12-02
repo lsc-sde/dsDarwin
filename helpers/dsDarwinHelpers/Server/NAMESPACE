@@ -2,8 +2,7 @@
 
 export(applyDisclosureControl)
 export(checkAgeGroup)
-export(checkCohortTarget)
+export(checkCohortTable)
 export(checkSubsetAllowed)
-export(decodeVector)
 export(nfilterTab)
 export(parseDateRange)
