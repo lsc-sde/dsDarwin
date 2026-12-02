@@ -4,12 +4,14 @@
 # Build order of the ds.* functions still missing:
 # spec/iteration-plans/iteration-9-heron-study-plan.md
 #
-# Needs on each server (Opal admin, admin block of examples/concept-cohort.R):
-#   - server packages published: dsCDMConnector, dsCohortConstructor,
-#     dsOmopSketch; later
+# Run by the analyst: OPAL_URL and OPAL_ANALYST_* come from .Renviron (see
+# .Renviron.example). Each server's admin sets it up first (locally,
+# `tilt up` runs examples/setup-opal.R):
+#   - server packages published: dsCohortConstructor, dsOmopSketch,
 #     dsCohortCharacteristics, dsOmopConstructor
 #   - option dsDarwin.cdm.path (read by dsCDMConnector's cdmFromConDS)
 #     (later an Opal resource, ADR-0003)
+#   - the analyst user
 # Server session objects:
 #   cdm             cdm_reference: CDM attached read-only, cohorts written to
 #                   the in-memory `main` schema
@@ -23,7 +25,7 @@ library(dsCDMConnectorClient)
 library(dsCohortConstructorClient)
 library(dsOmopSketchClient)
 library(dsCohortCharacteristicsClient)
-# library(dsOmopConstructorClient)       # NOT DEVELOPED [step 9]
+library(dsOmopConstructorClient)
 
 scriptFile <- c(
   unlist(lapply(sys.frames(), function(f) f$ofile)),
