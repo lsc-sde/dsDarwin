@@ -39,11 +39,11 @@ dsDarwin/
 ├── deploy/
 │   ├── Tiltfile           # local dev loop: wraps docker/docker-compose.yml
 │   ├── docker/            # local stack: Opal + Rock + one-off delphi-setup loader (Delphi-100k DuckDB on the omop-data volume)
-│   ├── scripts/           # load-delphi.R (run by delphi-setup), install-server-packages.R (Rock image, CI), smoke-test.R (DataSHIELD reaches Rock, Rock reads the CDM)
+│   ├── scripts/           # load-delphi.R (run by delphi-setup), install-server-packages.R (Rock image, CI), setup-opal.R (Opal admin setup from .Renviron: packages, CDM path, analyst user)
 │   ├── Dockerfile         # Rock image: rock-base + pinned DARWIN packages (iteration 9) + the server packages (build context: repo root)
 │   ├── yaml/              # (planned) Opal config values and profiles
 │   └── k8s/               # (planned) Kubernetes manifests
-├── examples/              # runnable analyses: cohort-walkthrough.R, cdm-test.R, concept-cohort.R (end to end on Delphi); Heron-study/ (HERON CodeToRun through DataSHIELD, undeveloped calls marked)
+├── examples/              # runnable analyses: cdm-test.R; Heron-study/ (HERON CodeToRun through DataSHIELD, analyst side; undeveloped calls marked)
 ├── docs/                  # agent-setup.md, heron-analysis.md (HERON targets vs fedn, #12); (planned) wrapping guide, CONTRIBUTING.md
 ├── spec/                  # ADRs, constraints, iteration plans
 └── .github/workflows/     # (planned) CI: R CMD check, Rock image build and push
