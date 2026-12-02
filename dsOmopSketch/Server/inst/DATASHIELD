@@ -1,0 +1,6 @@
+AggregateMethods:
+  summariseClinicalRecordsDS,
+  summariseObservationPeriodDS,
+  summariseOmopSnapshotDS,
+  summarisePersonDS,
+  summariseTrendDS

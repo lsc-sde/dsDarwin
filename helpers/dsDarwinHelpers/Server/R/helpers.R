@@ -1,14 +1,14 @@
 # Server helpers called from inside the dsDarwin *DS functions (no inst/DATASHIELD of their own).
 #' Disclosure threshold for counts
 #'
-#' Reads the threshold the dsBase way: `nfilter.tab`, falling back to
-#' `default.nfilter.tab` (spec/constraints/disclosure-control.md). With
+#' Reads the admin's threshold through [dsBase::listDisclosureSettingsDS()]:
+#' `nfilter.tab`, falling back to `default.nfilter.tab` (ADR-0005). With
 #' neither set it stops: no result leaves the server without a threshold.
 #'
 #' @return The threshold, a single number.
 #' @export
 nfilterTab <- function() {
-  option <- getOption("nfilter.tab", getOption("default.nfilter.tab"))
+  option <- dsBase::listDisclosureSettingsDS()$nfilter.tab
   if (is.null(option)) {
     cli::cli_abort(c(
       "No disclosure threshold set.",
@@ -25,27 +25,54 @@ nfilterTab <- function() {
   threshold
 }
 
-#' Check where a cohort may be written
+#' Check the admin's privacy control level allows subsetting
 #'
-#' `cdm` must be a `cdm_reference`, and `name` may be new or an existing
-#' cohort, never another CDM table (e.g. `person`).
+#' For server functions that select people or records into a server object
+#' (cohort builders and filters). Same levels as the dsBase subsetting methods
+#' (`subsetDS`): `permissive`, `banana`, `carrot` (ADR-0005). Reads
+#' `datashield.privacyControlLevel`, falling back to
+#' `default.datashield.privacyControlLevel`; unset blocks.
+#'
+#' @return `NULL`, invisibly; stops with dsBase's `BLOCKED` error otherwise.
+#' @export
+checkSubsetAllowed <- function() {
+  dsBase::checkPermissivePrivacyControlLevel(c("permissive", "banana", "carrot"))
+}
+
+#' Check a cohort to summarise
+#'
+#' `cdm` must be a `cdm_reference`, `cdm[[cohort]]` an existing
+#' `cohort_table`, and every `cohortId` one of its cohort definition ids.
+#' Messages name the argument only, never values or table contents.
 #'
 #' @param cdm The session's `cdm_reference`.
-#' @param name Name of the cohort table to write in `cdm`.
+#' @param cohort Name of the cohort table in `cdm`.
+#' @param cohortId `NULL` or cohort definition ids to check.
 #' @return `NULL`, invisibly; stops otherwise.
 #' @export
-checkCohortTarget <- function(cdm, name) {
+checkCohortTable <- function(cdm, cohort, cohortId = NULL) {
   if (!inherits(cdm, "cdm_reference")) {
     cli::cli_abort(c(
       "{.arg cdm} must be a {.cls cdm_reference}.",
       x = "You supplied {.cls {class(cdm)}}."
     ))
   }
-  if (name %in% names(cdm) && !inherits(cdm[[name]], "cohort_table")) {
+  if (!is.character(cohort) || length(cohort) != 1 || !cohort %in% names(cdm) ||
+        !inherits(cdm[[cohort]], "cohort_table")) {
     cli::cli_abort(c(
-      "{.arg name} {.val {name}} is a CDM table, not a cohort.",
-      i = "Use a new name or an existing cohort."
+      "{.arg cohort} must name a cohort table in the cdm.",
+      i = "Build it first, e.g. with {.fn ds.demographicsCohort}."
     ))
+  }
+  if (is.null(cohortId)) {
+    return(invisible(NULL))
+  }
+  ids <- omopgenerics::settings(cdm[[cohort]])$cohort_definition_id
+  if (!all(cohortId %in% ids)) {
+    cli::cli_abort(
+      "{.arg cohortId} must be ids of cohorts in {.arg cohort}.",
+      call = NULL
+    )
   }
   invisible(NULL)
 }
@@ -82,4 +109,51 @@ applyDisclosureControl <- function(result) {
     }
   }
   result
+}
+
+#' Check an age group without echoing it
+#'
+#' Runs [omopgenerics::validateAgeGroupArgument()], replacing its error with
+#' one that holds no values: an analyst can point `ageGroup` at a server
+#' object.
+#'
+#' @param ageGroup The age group argument, as it reached the server.
+#' @param multipleAgeGroup As in omopgenerics.
+#' @return `NULL`, invisibly; stops otherwise.
+#' @export
+checkAgeGroup <- function(ageGroup, multipleAgeGroup = TRUE) {
+  tryCatch(
+    omopgenerics::validateAgeGroupArgument(
+      ageGroup,
+      multipleAgeGroup = multipleAgeGroup
+    ),
+    error = function(e) {
+      cli::cli_abort(
+        c(
+          "{.arg ageGroup} is not a valid age group.",
+          i = "Use a list of non-overlapping {.code c(lower, upper)} pairs."
+        ),
+        call = NULL
+      )
+    }
+  )
+  invisible(NULL)
+}
+
+#' Parse a date range sent as ISO strings
+#'
+#' @param dateRange `NULL`, or two `"YYYY-MM-DD"` strings, `NA` for an open end.
+#' @return A `Date` pair, or `NULL`.
+#' @export
+parseDateRange <- function(dateRange) {
+  if (is.null(dateRange)) {
+    return(NULL)
+  }
+  dates <- as.Date(as.character(dateRange), format = "%Y-%m-%d")
+  if (length(dates) != 2 || any(is.na(dates) & !is.na(dateRange))) {
+    cli::cli_abort(
+      "{.arg dateRange} must be two {.code YYYY-MM-DD} dates or {.code NA}."
+    )
+  }
+  dates
 }

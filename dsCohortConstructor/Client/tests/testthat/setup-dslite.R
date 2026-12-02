@@ -7,8 +7,10 @@ dslite.server$assignMethod(
   function() suppressMessages(omock::mockCdmFromDataset("GiBleed", source = "duckdb"))
 )
 # c and list come from dsBase in Opal's `default` profile.
-dslite.server$assignMethod("c", "base::c")
+dslite.server$assignMethod("c", "dsBase::vectorDS")
 dslite.server$assignMethod("list", "base::list")
+# dsBase's default privacy control level, as in Opal's `default` profile.
+dslite.server$option("default.datashield.privacyControlLevel", "'banana'")
 assign("dslite.server", dslite.server, envir = globalenv())
 
 builder <- DSI::newDSLoginBuilder()
@@ -28,4 +30,21 @@ nativeGibleedCount <- function() {
     CohortConstructor::conceptCohort(cdm, list(gi_bleed = 192671L), name = "gibleed")
   )
   omopgenerics::cohortCount(cohort)
+}
+
+# A session on a server whose admin set a stricter privacy control level.
+strictConns <- function(env = parent.frame()) {
+  dslite.server$option("datashield.privacyControlLevel", "'non-permissive'")
+  withr::defer(dslite.server$option("datashield.privacyControlLevel", NULL), env)
+  builder <- DSI::newDSLoginBuilder()
+  builder$append(server = "study1", url = "dslite.server", driver = "DSLiteDriver")
+  strict <- DSI::datashield.login(builder$build())
+  withr::defer(DSI::datashield.logout(strict), env)
+  DSI::datashield.assign.expr(strict, "cdm", quote(cdmFromConDS()))
+  strict
+}
+
+expectBlocked <- function(expr) {
+  expect_error(expr, "DataSHIELD errors")
+  expect_match(unlist(DSI::datashield.errors()), "BLOCKED")
 }

@@ -28,20 +28,22 @@ Every wrapped function becomes a pair:
 ```
 dsDarwin/
 ├── .agents/skills/        # shared agent skills; .claude/skills symlinks here
+├── dsCDMConnector/        # wraps CDMConnector: ds.cdmFromCon() -> cdmFromConDS() builds the session `cdm` from the admin's option dsDarwin.cdm.path
 ├── dsCohortConstructor/   # wraps CohortConstructor; folder = server package name
 │   ├── Client/            # client R package dsCohortConstructorClient: ds.* functions
 │   └── Server/            # server R package dsCohortConstructor: *DS assign/aggregate functions, baked into the Rock image
+├── dsCohortCharacteristics/ # wraps CohortCharacteristics (summariseCharacteristics, HERON step 5)
 ├── ds<DarwinPackage>/     # same Client/Server pair per wrapped DARWIN package
 ├── helpers/
 │   └── dsDarwinHelpers/   # shared by every pair: Server (disclosure control, argument checks), Client (call building, assign/aggregate wrappers)
 ├── deploy/
 │   ├── Tiltfile           # local dev loop: wraps docker/docker-compose.yml
 │   ├── docker/            # local stack: Opal + Rock + one-off delphi-setup loader (Delphi-100k DuckDB on the omop-data volume)
-│   ├── scripts/           # load-delphi.R (run by delphi-setup), install-server-packages.R (Rock image, CI), smoke-test.R (DataSHIELD reaches Rock, Rock reads the CDM)
+│   ├── scripts/           # load-delphi.R (run by delphi-setup), install-server-packages.R (Rock image, CI), setup-opal.R (Opal admin setup from .Renviron: packages, CDM path, analyst user)
 │   ├── Dockerfile         # Rock image: rock-base + pinned DARWIN packages (iteration 9) + the server packages (build context: repo root)
 │   ├── yaml/              # (planned) Opal config values and profiles
 │   └── k8s/               # (planned) Kubernetes manifests
-├── examples/              # runnable analyses: cohort-walkthrough.R, cdm-test.R, concept-cohort.R (end to end on Delphi); Heron-study/ (HERON CodeToRun through DataSHIELD, undeveloped calls marked)
+├── examples/              # runnable analyses: cdm-test.R; Heron-study/ (HERON CodeToRun through DataSHIELD, analyst side; undeveloped calls marked)
 ├── docs/                  # agent-setup.md, heron-analysis.md (HERON targets vs fedn, #12); (planned) wrapping guide, CONTRIBUTING.md
 ├── spec/                  # ADRs, constraints, iteration plans
 └── .github/workflows/     # (planned) CI: R CMD check, Rock image build and push
@@ -62,7 +64,7 @@ Each `Client/` and `Server/` folder is a standalone R package. Build, check and 
 
 ## Build, check, test
 
-Run these from the repo root, once per package (`helpers/dsDarwinHelpers/Server`, `helpers/dsDarwinHelpers/Client`, `dsCohortConstructor/Server`, `dsCohortConstructor/Client`; install the helpers first):
+Run these from the repo root, once per package (`helpers/dsDarwinHelpers/Server`, `helpers/dsDarwinHelpers/Client`, `dsCDMConnector/Server`, `dsCDMConnector/Client`, `dsCohortConstructor/Server`, `dsCohortConstructor/Client`; install the helpers first):
 
 ```sh
 Rscript -e 'devtools::document("dsCohortConstructor/Server")'   # roxygen -> NAMESPACE, man/

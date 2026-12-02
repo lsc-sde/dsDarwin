@@ -1,0 +1,27 @@
+Package: dsCohortCharacteristicsClient
+Title: DataSHIELD Client Functions for 'CohortCharacteristics'
+Version: 0.0.1
+Authors@R: person("dsDarwin", "contributors", role = c("aut", "cre"), email = "karectl@lthtr.nhs.uk")
+Description: Client-side DataSHIELD functions that wrap 'CohortCharacteristics'
+    from DARWIN EU. Each one sends a call to the matching server function in
+    'dsCohortCharacteristics' and returns the disclosure-checked summarised
+    result of every server.
+License: Apache License (>= 2)
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Imports:
+    dsDarwinHelpersClient
+Suggests:
+    CohortCharacteristics,
+    CohortConstructor,
+    dsBase,
+    dsCohortCharacteristics,
+    DSI,
+    DSLite,
+    duckdb,
+    omock,
+    omopgenerics,
+    testthat (>= 3.0.0),
+    withr
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.1

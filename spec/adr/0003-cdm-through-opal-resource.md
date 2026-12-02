@@ -1,6 +1,6 @@
 # ADR-0003: Server functions reach the OMOP CDM through an Opal resource
 
-**Status:** Proposed
+**Status:** Accepted  
 **Date:** 2026-11-09
 
 ADR threshold met: sets the data-access and security posture (who can point a server function at which database, and where credentials live).

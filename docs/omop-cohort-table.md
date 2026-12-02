@@ -41,7 +41,7 @@ cdm$population <- cdm$population |>
 
 Its `omopgenerics::bind()` branch only runs when `ageGroup` is set; HERON leaves it `NULL`.
 
-Working example: [`examples/cohort-walkthrough.R`](../examples/cohort-walkthrough.R) (`Rscript examples/cohort-walkthrough.R`, local stack up) runs these steps through DataSHIELD on Delphi-100k with the wrapped `ds.*` functions.
+Working example: [`examples/Heron-study/CodeToRun.R`](../examples/Heron-study/CodeToRun.R) (`Rscript examples/Heron-study/CodeToRun.R`, local stack up) runs these steps through DataSHIELD on Delphi-100k with the wrapped `ds.*` functions.
 It builds cohorts with `ds.demographicsCohort()`, `ds.renameCohort()` and `ds.conceptCohort()`, shows that only each cohort's class comes back, and that reading a CDM table or a cohort's rows is refused.
 `trimToDateRange()` and the summaries join it when their pairs exist.
 

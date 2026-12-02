@@ -13,8 +13,7 @@
 #' @return The updated `cdm_reference`.
 #' @export
 conceptCohortDS <- function(cdm, conceptName, conceptId, name) {
-  dsDarwinHelpers::checkCohortTarget(cdm, name)
-
+  dsDarwinHelpers::checkSubsetAllowed()
 
   # TODO: conceptName and name are not validated yet.
   if (!is.numeric(conceptId) || length(conceptId) != 1 || is.na(conceptId) ||

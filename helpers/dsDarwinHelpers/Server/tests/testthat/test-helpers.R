@@ -64,13 +64,80 @@ test_that("nfilterTab accepts a threshold set as a string, as Opal options are",
   expect_equal(nfilterTab(), 5)
 })
 
-test_that("checkCohortTarget accepts a new or cohort name, refuses a non-cdm or a CDM table", {
+test_that("parseDateRange turns two ISO strings or NA into Dates", {
+  expect_identical(parseDateRange(c("2012-01-01", NA)), as.Date(c("2012-01-01", NA)))
+  expect_identical(parseDateRange(c(NA, NA)), as.Date(c(NA, NA)))
+  expect_null(parseDateRange(NULL))
+})
+
+test_that("parseDateRange refuses malformed ranges", {
+  expect_error(parseDateRange(c("01/01/2019", NA)), "YYYY-MM-DD")
+  expect_error(parseDateRange("2019-01-01"), "dateRange")
+  expect_error(parseDateRange(c("2012-01-01", "2015-13-01")), "YYYY-MM-DD")
+})
+
+test_that("checkSubsetAllowed passes at the levels dsBase allows subsetting", {
+  for (level in c("banana", "carrot", "permissive")) {
+    withr::local_options(datashield.privacyControlLevel = level)
+    expect_invisible(checkSubsetAllowed())
+  }
+})
+
+test_that("checkSubsetAllowed falls back to default.datashield.privacyControlLevel", {
+  withr::local_options(datashield.privacyControlLevel = NULL, default.datashield.privacyControlLevel = "banana")
+  expect_invisible(checkSubsetAllowed())
+})
+
+test_that("checkSubsetAllowed blocks stricter or unset levels", {
+  for (level in c("non-permissive", "avocado")) {
+    withr::local_options(datashield.privacyControlLevel = level)
+    expect_error(checkSubsetAllowed(), "BLOCKED")
+  }
+  withr::local_options(datashield.privacyControlLevel = NULL, default.datashield.privacyControlLevel = NULL)
+  expect_error(checkSubsetAllowed(), "BLOCKED")
+})
+
+test_that("checkAgeGroup accepts NULL and lists of numeric pairs, with names", {
+  expect_null(checkAgeGroup(NULL))
+  expect_null(checkAgeGroup(list(c(0, 17), old = c(18, Inf))))
+  expect_null(checkAgeGroup(list(age = list(kids = c(0, 17)), broad = list(c(0, Inf)))))
+})
+
+test_that("checkAgeGroup refuses other objects without printing them", {
+  for (bad in list(c(41.7, 42.3, 43.9), list(c(42.3, 41.7)), list("41.7"), data.frame(x = c(41.7, 42.3)))) {
+    err <- tryCatch(checkAgeGroup(bad), error = conditionMessage)
+    expect_match(err, "valid age group")
+    expect_false(grepl("41|42|43", err))
+  }
+})
+
+test_that("checkAgeGroup refuses several groups when only one is allowed", {
+  several <- list(age = list(c(0, 17)), broad = list(c(0, 64)))
+  expect_error(checkAgeGroup(several, multipleAgeGroup = FALSE), "valid age group")
+})
+
+test_that("checkCohortTable accepts a cohort, refuses a CDM table, a missing name or a non-cdm", {
   cdm <- structure(
-    list(person = data.frame(), old = structure(data.frame(), class = c("cohort_table", "data.frame"))),
+    list(person = data.frame(), population = structure(data.frame(), class = c("cohort_table", "data.frame"))),
     class = "cdm_reference"
   )
-  expect_silent(checkCohortTarget(cdm, "new"))
-  expect_silent(checkCohortTarget(cdm, "old"))
-  expect_error(checkCohortTarget(cdm, "person"), "CDM table")
-  expect_error(checkCohortTarget(unclass(cdm), "new"), "cdm_reference")
+  expect_silent(checkCohortTable(cdm, "population"))
+  expect_error(checkCohortTable(cdm, "person"), "cohort")
+  expect_error(checkCohortTable(cdm, "nope"), "cohort")
+  expect_error(checkCohortTable(cdm, c("a", "b")), "cohort")
+  expect_error(checkCohortTable(unclass(cdm), "population"), "cdm_reference")
+})
+
+test_that("checkCohortTable checks cohortId against the cohort's settings, without echoing it", {
+  cohort <- structure(
+    data.frame(),
+    class = c("cohort_table", "data.frame"),
+    cohort_set = data.frame(cohort_definition_id = c(1L, 2L), cohort_name = c("a", "b"))
+  )
+  cdm <- structure(list(bands = cohort), class = "cdm_reference")
+  expect_silent(checkCohortTable(cdm, "bands", cohortId = c(1, 2)))
+  for (bad in list(987654, c(1, 987654), "abc")) {
+    err <- expect_error(checkCohortTable(cdm, "bands", cohortId = bad), "cohortId")
+    expect_false(grepl("987654|abc", conditionMessage(err)))
+  }
 })
