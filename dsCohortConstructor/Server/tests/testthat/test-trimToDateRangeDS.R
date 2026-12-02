@@ -37,7 +37,7 @@ test_that("trimToDateRangeDS refuses malformed date ranges", {
 })
 
 test_that("trimToDateRangeDS never touches a CDM table that is not a cohort", {
-  expect_error(trimToDateRangeDS(gibleedCdm(), "person", c(NA, NA)), "person")
+  expect_error(trimToDateRangeDS(gibleedCdm(), "person", c(NA, NA)), "cohort_table")
 })
 
 test_that("trimToDateRangeDS is blocked when the admin's privacy level forbids subsetting", {
