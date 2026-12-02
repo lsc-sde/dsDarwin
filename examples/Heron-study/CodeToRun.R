@@ -5,10 +5,10 @@
 # spec/iteration-plans/iteration-9-heron-study-plan.md
 #
 # Run by the analyst: OPAL_URL and OPAL_ANALYST_* come from .Renviron (see
-# .Renviron.example). Each server's admin sets it up first (locally,
-# `tilt up` runs examples/setup-opal.R):
-#   - server packages published: dsCohortConstructor, dsOmopSketch,
-#     dsCohortCharacteristics, dsOmopConstructor
+# .Renviron.example). Each server's admin sets it up first (locally:
+# Rscript deploy/scripts/setup-opal.R):
+#   - server packages published: dsCDMConnector, dsCohortConstructor,
+#     dsOmopSketch, dsCohortCharacteristics, dsOmopConstructor
 #   - option dsDarwin.cdm.path (read by dsCDMConnector's cdmFromConDS)
 #     (later an Opal resource, ADR-0003)
 #   - the analyst user
