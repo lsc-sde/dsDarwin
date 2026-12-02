@@ -11,7 +11,6 @@
 #' @return The updated server-side `cdm_reference`.
 #' @export
 renameCohortDS <- function(cdm, cohort, newCohortName, cohortId = NULL) {
-  dsDarwinHelpers::checkCohortTarget(cdm, cohort)
   cdm[[cohort]] <- CohortConstructor::renameCohort(cdm[[cohort]], newCohortName, cohortId = cohortId)
   cdm
 }

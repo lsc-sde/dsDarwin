@@ -18,7 +18,6 @@
 #' @export
 trimToDateRangeDS <- function(cdm, cohort, dateRange, cohortId = NULL) {
   dsDarwinHelpers::checkSubsetAllowed()
-  dsDarwinHelpers::checkCohortTarget(cdm, cohort)
 
   cdm[[cohort]] <- CohortConstructor::trimToDateRange(
     cdm[[cohort]],
