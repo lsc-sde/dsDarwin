@@ -67,35 +67,74 @@ makeAssignWrapper <- function(serverFn) {
   }
 }
 
-#' Encode a vector for an aggregate call
+#' Send an argument value to the servers the dsBase way
 #'
-#' Opal runs only registered methods inside a call, and `c()` is an assign
-#' method, so a vector cannot reach an aggregate as `c(...)`. It goes as one
-#' comma-joined string; the server decodes it with
-#' `dsDarwinHelpers::decodeVector()`.
+#' Opal runs `c()` and `list()` in assign calls only. One value is sent
+#' inline in the call. Several values or a list are made on the servers as
+#' `newobj` with [dsBaseClient::ds.make()] and the call gets their name.
 #'
-#' @param x `NULL` or an atomic vector (e.g. table names, a `Date` pair).
-#' @return One string, `NA` written as `"NA"`; `NULL` for `NULL`.
+#' @details Dates go as `"YYYY-MM-DD"` strings and integers as doubles: R
+#'   writes `1:3` as a range, and dsBase has no `:` method. A list is one
+#'   level deep, its names syntactic (`young`, `age_0_19`). A `c()` runs on the server as
+#'   `dsBase::vectorDS()`, which servers at the `avocado` or `non-permissive`
+#'   privacy level block.
+#'
+#'   A value sent by name is an object name on the server, so a raw call can
+#'   point it at another server object; server functions don't yet hide the
+#'   DARWIN error messages that would echo it (#16).
+#'
+#' @param x `NULL`, an atomic vector or a list, e.g. `c("drug_era", "death")`
+#'   or `list(date = c("min", "max"))`.
+#' @param newobj Name of the object made on the servers, usually the
+#'   argument's own name.
+#' @param datasources A list of `DSConnection`s, or `NULL` for the default
+#'   ones.
+#' @return `x` itself for `NULL` or one value; otherwise `AsSymbol(newobj)` to
+#'   pass to [buildDSCall()].
 #' @export
-encodeVector <- function(x) {
-  if (is.null(x)) {
-    return(NULL)
+assignValue <- function(x, newobj, datasources = NULL) {
+  x <- asSendable(x)
+  if (is.null(x) || (is.atomic(x) && length(x) == 1)) {
+    return(x)
   }
-  values <- as.character(x)
-  if (any(grepl(",", values, fixed = TRUE))) {
-    stop("Values sent to the server must not contain a comma.", call. = FALSE)
+  bad <- names(x)
+  bad <- bad[nzchar(bad) & make.names(bad) != bad]
+  if (length(bad) > 0) {
+    cli::cli_abort(c(
+      "List names must be syntactic R names.",
+      x = "Opal cannot parse {.val {bad}}.",
+      i = "Use e.g. {.code age_0_19}."
+    ))
   }
-  paste(values, collapse = ",")
+  dsBaseClient::ds.make(
+    deparse1(x),
+    newobj = newobj,
+    datasources = datasources
+  )
+  AsSymbol(newobj)
 }
 
+asSendable <- function(x) {
+  if (is.list(x)) {
+    return(lapply(x, asSendableVector))
+  }
+  asSendableVector(x)
+}
+
+asSendableVector <- function(x) {
+  if (inherits(x, "Date")) {
+    return(format(x, "%Y-%m-%d"))
+  }
+  if (is.integer(x)) {
+    return(as.numeric(x))
+  }
+  x
+}
 
 #' Assign an age group on the server for an aggregate call
 #'
-#' Opal runs `list()` and `c()` in assign calls only, so the age group is
-#' made on the server as `ageGroup` with [dsBaseClient::ds.make()] and the
-#' aggregate gets its name. Bands go as doubles: R writes `c(18L, 19L)` as
-#' `18:19`, and dsBase has no `:` method. Opal parses only syntactic labels
-#' (`young`, `age_0_19`); unlabelled bands get OmopSketch's labels.
+#' [assignValue()] as `ageGroup`, always as a list. Unlabelled bands get
+#' OmopSketch's labels.
 #'
 #' @param ageGroup `NULL`, one `c(lower, upper)` pair, or a list of them.
 #' @param datasources A list of `DSConnection`s, or `NULL` for the default ones.
@@ -108,19 +147,5 @@ assignAgeGroup <- function(ageGroup, datasources = NULL) {
   if (is.numeric(ageGroup)) {
     ageGroup <- list(ageGroup)
   }
-  labels <- names(ageGroup)
-  bad <- labels[nzchar(labels) & make.names(labels) != labels]
-  if (length(bad) > 0) {
-    cli::cli_abort(c(
-      "Age group labels must be syntactic R names.",
-      x = "Opal cannot parse {.val {bad}}.",
-      i = "Use e.g. {.code age_0_19}, or no label for OmopSketch's own."
-    ))
-  }
-  dsBaseClient::ds.make(
-    deparse1(lapply(ageGroup, as.numeric)),
-    newobj = "ageGroup",
-    datasources = datasources
-  )
-  AsSymbol("ageGroup")
+  assignValue(ageGroup, "ageGroup", datasources)
 }
