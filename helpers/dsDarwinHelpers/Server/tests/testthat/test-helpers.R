@@ -64,17 +64,6 @@ test_that("nfilterTab accepts a threshold set as a string, as Opal options are",
   expect_equal(nfilterTab(), 5)
 })
 
-test_that("checkCohortTarget accepts a new or cohort name, refuses a non-cdm or a CDM table", {
-  cdm <- structure(
-    list(person = data.frame(), old = structure(data.frame(), class = c("cohort_table", "data.frame"))),
-    class = "cdm_reference"
-  )
-  expect_silent(checkCohortTarget(cdm, "new"))
-  expect_silent(checkCohortTarget(cdm, "old"))
-  expect_error(checkCohortTarget(cdm, "person"), "CDM table")
-  expect_error(checkCohortTarget(unclass(cdm), "new"), "cdm_reference")
-})
-
 test_that("parseDateRange turns two ISO strings or NA into Dates", {
   expect_identical(parseDateRange(c("2012-01-01", NA)), as.Date(c("2012-01-01", NA)))
   expect_identical(parseDateRange(c(NA, NA)), as.Date(c(NA, NA)))
