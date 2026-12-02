@@ -26,6 +26,7 @@ for (attempt in 1:5) {
   published <- tryCatch({
     opalr::dsadmin.publish_package(o, "dsCohortConstructor")
     opalr::dsadmin.publish_package(o, "dsOmopSketch")
+    opalr::dsadmin.publish_package(o, "dsCohortCharacteristics")
     TRUE
   }, error = function(e) {
     message("publish attempt ", attempt, " failed: ", conditionMessage(e))
