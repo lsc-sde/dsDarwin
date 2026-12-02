@@ -1,10 +1,11 @@
 # CohortConstructor through DataSHIELD, from the analyst's side, on Delphi-100k.
 # Every ds.* call builds a cohort inside Rock; only its class comes back.
 # Run after `cd deploy && tilt up` and once `Rscript examples/concept-cohort.R`
-# (registers cdmFromConDS() and publishes dsCohortConstructor).
+# (publishes dsCDMConnector and dsCohortConstructor).
 # Run: Rscript examples/cohort-walkthrough.R
 
 library(DSOpal)
+library(dsCDMConnectorClient)
 library(dsCohortConstructorClient)
 
 opal_url <- Sys.getenv("OPAL_URL", "http://localhost:8880")
@@ -27,7 +28,7 @@ builder$append(
   driver = "OpalDriver"
 )
 conns <- DSI::datashield.login(builder$build())
-DSI::datashield.assign.expr(conns, "cdm", quote(cdmFromConDS()))
+ds.cdmFromCon(datasources = conns)
 
 cat("\n== 1. Raw OMOP data: refused ==\n")
 show_refusal(conns, quote(cdm$person))
