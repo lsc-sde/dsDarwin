@@ -20,7 +20,7 @@
 library(DSOpal)
 library(dsCohortConstructorClient)
 library(dsOmopSketchClient)
-# library(dsCohortCharacteristicsClient) # NOT DEVELOPED [step 5]
+library(dsCohortCharacteristicsClient)
 # library(dsOmopConstructorClient)       # NOT DEVELOPED [step 9]
 
 scriptFile <- c(
