@@ -21,17 +21,6 @@ test_that("buildDSCall drops NULL arguments so server defaults apply", {
   expect_identical(buildDSCall("f", a = 1, b = NULL), quote(f(a = 1)))
 })
 
-test_that("encodeVector joins values into one string Opal accepts in an aggregate", {
-  expect_identical(encodeVector(c("a", "b")), "a,b")
-  expect_identical(encodeVector(as.Date(c("2012-01-01", NA))), "2012-01-01,NA")
-  expect_null(encodeVector(NULL))
-})
-
-test_that("encodeVector refuses values that contain a comma", {
-  expect_error(encodeVector(c("a,b", "c")), "comma")
-})
-
-
 test_that("assignAgeGroup makes ageGroup on the server and returns its name", {
   sent <- NULL
   local_mocked_bindings(
@@ -65,4 +54,57 @@ test_that("assignAgeGroup refuses labels Opal cannot parse", {
     assignAgeGroup(list("0 to 19" = c(0, 19), old = c(20, Inf)), datasources = list()),
     "0 to 19"
   )
+})
+
+mockMake <- function(env) {
+  local_mocked_bindings(
+    ds.make = function(toAssign, newobj, datasources) {
+      env$sent <- list(toAssign = toAssign, newobj = newobj)
+    },
+    .package = "dsBaseClient",
+    .env = parent.frame()
+  )
+}
+
+test_that("assignValue sends one value inline, no ds.make", {
+  env <- new.env()
+  mockMake(env)
+  expect_identical(assignValue("years", "interval", datasources = list()), "years")
+  expect_identical(assignValue(TRUE, "sex", datasources = list()), TRUE)
+  expect_identical(assignValue(2L, "cohortId", datasources = list()), 2)
+  expect_identical(assignValue(as.Date("2012-01-01"), "d", datasources = list()), "2012-01-01")
+  expect_null(assignValue(NULL, "x", datasources = list()))
+  expect_null(env$sent)
+})
+
+test_that("assignValue makes several values on the server and returns their name", {
+  env <- new.env()
+  mockMake(env)
+  out <- assignValue(c("drug_era", "death"), "omopTableName", datasources = list())
+  expect_identical(out, AsSymbol("omopTableName"))
+  expect_identical(env$sent, list(toAssign = 'c("drug_era", "death")', newobj = "omopTableName"))
+})
+
+test_that("assignValue sends dates as ISO strings and integers as doubles", {
+  env <- new.env()
+  mockMake(env)
+  assignValue(as.Date(c("2012-01-01", NA)), "dateRange", datasources = list())
+  expect_identical(env$sent$toAssign, 'c("2012-01-01", NA)')
+  assignValue(1:3, "cohortId", datasources = list())
+  expect_identical(env$sent$toAssign, "c(1, 2, 3)")
+  assignValue(list(young = c(0L, 1L)), "ageGroup", datasources = list())
+  expect_identical(env$sent$toAssign, "list(young = c(0, 1))")
+})
+
+test_that("assignValue makes a list on the server and returns its name", {
+  env <- new.env()
+  mockMake(env)
+  out <- assignValue(list(date = c("min", "max"), binary = "count"), "estimates", datasources = list())
+  expect_identical(out, AsSymbol("estimates"))
+  expect_identical(env$sent$toAssign, 'list(date = c("min", "max"), binary = "count")')
+})
+
+test_that("assignValue refuses list names Opal cannot parse", {
+  local_mocked_bindings(ds.make = function(...) stop("called"), .package = "dsBaseClient")
+  expect_error(assignValue(list("0 to 19" = 1), "x", datasources = list()), "0 to 19")
 })

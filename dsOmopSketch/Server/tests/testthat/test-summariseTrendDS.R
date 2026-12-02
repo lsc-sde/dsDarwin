@@ -10,7 +10,7 @@ test_that("summariseTrendDS matches OmopSketch for HERON's yearly records", {
   ))
   out <- suppressMessages(summariseTrendDS(
     cdm,
-    event = "drug_exposure,condition_occurrence",
+    event = c("drug_exposure", "condition_occurrence"),
     output = "record",
     interval = "years",
     inObservation = TRUE
@@ -23,9 +23,9 @@ test_that("summariseTrendDS takes an episode and several outputs", {
   out <- suppressMessages(summariseTrendDS(
     gibleedCdm(),
     episode = "observation_period",
-    output = "record,person,person-days,age",
+    output = c("record", "person", "person-days", "age"),
     interval = "years",
-    dateRange = "NA,NA"
+    dateRange = c(NA, NA)
   ))
   expect_s3_class(out, "summarised_result")
   expect_true(all(c("Number of records", "Number of subjects") %in% out$variable_name))

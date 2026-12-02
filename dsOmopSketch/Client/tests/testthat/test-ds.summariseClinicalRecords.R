@@ -17,10 +17,6 @@ test_that("ds.summariseClinicalRecords sends HERON's vectors through an aggregat
   expectMatchesNative(out, native)
 })
 
-test_that("ds.summariseClinicalRecords refuses a table name with a comma", {
-  expect_error(ds.summariseClinicalRecords("cdm", "a,b", datasources = conns), "comma")
-})
-
 test_that("ds.summariseClinicalRecords sends one age group", {
   ageGroup <- list(c(0, 49), old = c(50, Inf))
   out <- suppressWarnings(ds.summariseClinicalRecords(
