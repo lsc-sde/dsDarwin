@@ -9,12 +9,13 @@
 # Rscript deploy/scripts/setup-opal.R):
 #   - server packages published: dsCDMConnector, dsCohortConstructor,
 #     dsOmopSketch, dsCohortCharacteristics, dsOmopConstructor
-#   - option dsDarwin.cdm.path (read by dsCDMConnector's cdmFromConDS)
-#     (later an Opal resource, ADR-0003)
+#   - the CDM as Opal resource dsdarwin.delphi (duckdb:///..., ADR-0003),
+#     viewable by the analyst
 #   - the analyst user
 # Server session objects:
-#   cdm             cdm_reference: CDM attached read-only, cohorts written to
-#                   the in-memory `main` schema
+#   cdm_resource    the resource client for dsdarwin.delphi
+#   cdm             cdm_reference: CDM opened read-only, cohorts written to a
+#                   per-session scratch DuckDB
 #   cdm$population  cohort_table built by ds.demographicsCohort
 #   cdm_op          cdm with a rebuilt observation_period (step 9)
 # What comes back: one summarised_result per server and aggregate, bound here
@@ -52,7 +53,7 @@ builder$append(
 )
 conns <- DSI::datashield.login(builder$build())
 
-ds.cdmFromCon(datasources = conns)
+ds.cdmFromCon("dsdarwin.delphi", datasources = conns)
 
 # Applied again at export; each server has already suppressed with its own
 # threshold (#16).

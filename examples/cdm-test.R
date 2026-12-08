@@ -16,7 +16,7 @@ builder$append(
 )
 conns <- DSI::datashield.login(builder$build())
 
-ds.cdmFromCon(datasources = conns)
+ds.cdmFromCon("dsdarwin.delphi", datasources = conns)
 
 # Allowed: a published aggregate method. Only the class comes back.
 print(DSI::datashield.aggregate(conns, quote(classDS("cdm"))))
