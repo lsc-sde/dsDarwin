@@ -1,5 +1,8 @@
-# Sets up an Opal for the dsDarwin examples from environment values (see.Renviron.example)
+# Based on the different infrastructures, this script demonstrates the setup admin and analyst users, publish packages and create a CDM resource.
 
+# -----------------------------------------------------------
+# 1. Server packages to publish
+# -----------------------------------------------------------
 serverPackages <- c(
   "dsCDMConnector",
   "dsCohortConstructor",
@@ -8,6 +11,9 @@ serverPackages <- c(
   "dsOmopConstructor"
 )
 
+# -----------------------------------------------------------
+# 2. Helpers: environment values and retries
+# -----------------------------------------------------------
 requireEnv <- function(names) {
   values <- Sys.getenv(names)
   missing <- names[!nzchar(values)]
@@ -20,33 +26,23 @@ requireEnv <- function(names) {
   as.list(values)
 }
 
-# Rock can answer 404 for a moment after it starts.
-publishPackages <- function(opal, packages, attempts = 5) {
+retry <- function(what, f, attempts = 5, wait = 2) {
   for (attempt in seq_len(attempts)) {
-    published <- tryCatch(
-      {
-        for (package in packages) {
-          opalr::dsadmin.publish_package(opal, package)
-        }
-        TRUE
-      },
-      error = function(e) {
-        cli::cli_inform(
-          "Publish attempt {attempt} failed: {conditionMessage(e)}"
-        )
-        FALSE
-      }
-    )
-    if (published) {
-      return(invisible(TRUE))
+    result <- tryCatch(list(f()), error = function(e) {
+      cli::cli_inform("{what} attempt {attempt} failed: {conditionMessage(e)}")
+      NULL
+    })
+    if (!is.null(result)) {
+      return(result[[1]])
     }
-    Sys.sleep(2)
+    Sys.sleep(wait)
   }
-  cli::cli_abort(
-    "Could not publish {.pkg {packages}} after {attempts} attempts."
-  )
+  cli::cli_abort("{what} failed after {attempts} attempts.")
 }
 
+# -----------------------------------------------------------
+# 3. CDM resource
+# -----------------------------------------------------------
 # The CDM as an Opal resource the analyst may view: project dsdarwin,
 # resource delphi. Recreated so a new DSDARWIN_CDM_PATH takes effect.
 addCdmResource <- function(opal, path, analyst) {
@@ -72,6 +68,9 @@ addCdmResource <- function(opal, path, analyst) {
   )
 }
 
+# -----------------------------------------------------------
+# 4. Analyst user
+# -----------------------------------------------------------
 addAnalyst <- function(opal, user, password) {
   if (!opalr::oadmin.user_exists(opal, user)) {
     opalr::oadmin.user_add(opal, user, password = password)
@@ -79,6 +78,9 @@ addAnalyst <- function(opal, user, password) {
   opalr::dsadmin.perm_add(opal, user, type = "user", permission = "use")
 }
 
+# -----------------------------------------------------------
+# 5. Opal setup
+# -----------------------------------------------------------
 setupOpal <- function() {
   if (!nzchar(Sys.getenv("OPAL_ADMIN_USER"))) {
     cli::cli_inform(
@@ -95,15 +97,18 @@ setupOpal <- function() {
   url <- Sys.getenv("OPAL_URL", "http://localhost:8880")
   cdmPath <- Sys.getenv("DSDARWIN_CDM_PATH", "/data/delphi-100k.duckdb")
 
-  opal <- opalr::opal.login(
-    env$OPAL_ADMIN_USER,
-    env$OPAL_ADMIN_PASSWORD,
-    url = url
-  )
+  # Opal takes a minute or two to start; Rock can answer 404 just after it starts.
+  opal <- retry("Opal login", attempts = 90, function() {
+    opalr::opal.login(env$OPAL_ADMIN_USER, env$OPAL_ADMIN_PASSWORD, url = url)
+  })
   on.exit(opalr::opal.logout(opal))
 
   opalr::dsadmin.set_option(opal, "nfilter.tab", "5")
-  publishPackages(opal, serverPackages)
+  retry("Publish", function() {
+    for (package in serverPackages) {
+      opalr::dsadmin.publish_package(opal, package)
+    }
+  })
   addAnalyst(opal, env$OPAL_ANALYST_USER, env$OPAL_ANALYST_PASSWORD)
   addCdmResource(opal, cdmPath, env$OPAL_ANALYST_USER)
   opalr::dsadmin.profile_enable(opal, "default")
