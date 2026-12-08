@@ -9,14 +9,15 @@ License: Apache License (>= 2)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Imports:
-    dsDarwinHelpersClient
+    dsDarwinHelpersClient,
+    DSI
 Suggests:
     DBI,
-    DSI,
     DSLite,
     dsCDMConnector,
     omock,
     omopgenerics,
+    resourcer (>= 1.6.0),
     testthat (>= 3.0.0),
     withr
 Config/testthat/edition: 3

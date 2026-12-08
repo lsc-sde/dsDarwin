@@ -1,9 +1,13 @@
-# DSLite server running the real dsCDMConnector on a GiBleed DuckDB file.
+# DSLite server running the real dsCDMConnector on a GiBleed DuckDB resource.
+# resourcer registers its connectors when attached, as on Rock.
+suppressPackageStartupMessages(library(resourcer))
 cdmPath <- gibleedDuckdbFile(teardown_env())
 dslite.server <- DSLite::newDSLiteServer(
+  resources = list(
+    gibleed = resourcer::newResource(name = "gibleed", url = paste0("duckdb://", cdmPath))
+  ),
   config = DSLite::defaultDSConfiguration(include = "dsCDMConnector")
 )
-dslite.server$option("dsDarwin.cdm.path", deparse(cdmPath))
 assign("dslite.server", dslite.server, envir = globalenv())
 
 builder <- DSI::newDSLoginBuilder()
