@@ -10,3 +10,11 @@ gibleedDuckdbFile <- function(env = parent.frame()) {
   withr::defer(unlink(path), env)
   path
 }
+
+# The GiBleed file as the resource client Rock assigns from an Opal
+# duckdb:/// resource: resourcer's SQLResourceClient, read-only connection.
+gibleedResource <- function(path = gibleedDuckdbFile(env), env = parent.frame()) {
+  con <- DBI::dbConnect(duckdb::duckdb(), dbdir = path, read_only = TRUE)
+  withr::defer(DBI::dbDisconnect(con, shutdown = TRUE), env)
+  structure(list(getConnection = function() con), class = c("SQLResourceClient", "ResourceClient"))
+}
