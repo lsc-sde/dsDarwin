@@ -1,4 +1,4 @@
-# DSLite server; cdmFromConDS returns GiBleed instead of opening dsDarwin.cdm.path.
+# DSLite server; cdmFromConDS returns GiBleed instead of opening the Opal CDM resource.
 dslite.server <- DSLite::newDSLiteServer(
   config = DSLite::defaultDSConfiguration(include = "dsOmopConstructor")
 )
