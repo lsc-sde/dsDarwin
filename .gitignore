@@ -54,3 +54,7 @@ rsconnect/
 man/
 
 *.Rproj
+
+
+#gitignore the results folder 
+/examples/Heron-study/Results
