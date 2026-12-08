@@ -1,6 +1,6 @@
 # The session's cdm through DataSHIELD, analyst side: built on the server,
-# only aggregates come back. The server is set up by its admin (locally:
-# Rscript deploy/scripts/setup-opal.R).
+# only aggregates come back. The server is set up by its admin (locally: tilt up
+# runs deploy/scripts/setup-opal.R).
 # Run from the repo root: Rscript examples/cdm-test.R
 
 library(DSOpal)

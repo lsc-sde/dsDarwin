@@ -6,7 +6,7 @@
 #
 # Run by the analyst: OPAL_URL and OPAL_ANALYST_* come from .Renviron (see
 # .Renviron.example). Each server's admin sets it up first (locally:
-# Rscript deploy/scripts/setup-opal.R):
+# tilt up runs deploy/scripts/setup-opal.R):
 #   - server packages published: dsCDMConnector, dsCohortConstructor,
 #     dsOmopSketch, dsCohortCharacteristics, dsOmopConstructor
 #   - the CDM as Opal resource dsdarwin.delphi (duckdb:///..., ADR-0003),
