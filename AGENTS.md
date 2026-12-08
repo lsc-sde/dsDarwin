@@ -39,7 +39,7 @@ dsDarwin/
 ├── deploy/
 │   ├── Tiltfile           # local dev loop: wraps docker/docker-compose.yml
 │   ├── docker/            # local stack: Opal + Rock + one-off delphi-setup loader (Delphi-100k DuckDB on the omop-data volume)
-│   ├── scripts/           # load-delphi.R (run by delphi-setup), install-server-packages.R (Rock image, CI), setup-opal.R (Opal admin setup from .Renviron: packages, CDM path, analyst user)
+│   ├── scripts/           # load-delphi.R (run by delphi-setup), install-server-packages.R (Rock image, CI), setup-opal.R (run by Tilt; Opal admin setup from .Renviron: packages, CDM path, analyst user)
 │   ├── Dockerfile         # Rock image: rock-base + pinned DARWIN packages (iteration 9) + the server packages (build context: repo root)
 │   ├── yaml/              # (planned) Opal config values and profiles
 │   └── k8s/               # (planned) Kubernetes manifests
