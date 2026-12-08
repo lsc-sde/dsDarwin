@@ -1,35 +1,37 @@
-#' Build the session's OMOP CDM reference
+#' Build the session's OMOP CDM reference from an Opal resource
 #'
-#' Server side of `ds.cdmFromCon()`. Opens the OMOP CDM the server's admin
-#' set and returns it as a `cdm_reference` that stays in the server session.
+#' Server side of `ds.cdmFromCon()`. Opens the OMOP CDM behind an Opal
+#' resource and returns it as a `cdm_reference` that stays in the server
+#' session.
 #'
-#' @details Assign method. The analyst passes nothing: the DuckDB file comes
-#'   from the DataSHIELD option `dsDarwin.cdm.path`, set by the Opal admin in
-#'   the profile (`opalr::dsadmin.set_option()`).
+#' @details Assign method. The analyst names only the Opal resource; the
+#'   database file comes from the resource URL the Opal admin set
+#'   (`duckdb:///path/to/cdm.duckdb`, resourcer >= 1.6.0), and Opal's
+#'   resource permissions decide who can use it (ADR-0003).
 #'
-#'   The file is attached `READ_ONLY` as catalog `cdm` in a new in-memory
-#'   DuckDB, so many sessions read it at once and none can change it. Cohort
-#'   tables go to the in-memory `main` schema and are gone at logout. Both
-#'   schemas are fixed here, never taken from arguments, so no call can aim
-#'   at other tables.
+#'   resourcer opens the file read-only, so many sessions read it at once
+#'   and none can change it. Cohort tables go to `scratch`, a DuckDB file in
+#'   the session's temporary folder attached read-write. Both schemas are
+#'   fixed here, never taken from arguments, so no call can aim at other
+#'   tables.
+#' 
+#' For now , the cdm object is created using duckdb, but alowing other databases to be used in the future.
 #'
-#'   The planned replacement is an Opal resource per CDM
-#'   (ADR-0003, `spec/adr/0003-cdm-through-opal-resource.md`), once Opal
-#'   supports it.
-#'
+#' @param resource The `ResourceClient` that `DSI::datashield.assign.resource()`
+#'   put in the session, for a DuckDB database resource.
 #' @return A `cdm_reference` (see [CDMConnector::cdmFromCon()]).
 #' @export
-cdmFromConDS <- function() {
-  path <- getOption("dsDarwin.cdm.path")
-  con <- DBI::dbConnect(duckdb::duckdb())
-  # Other engines (e.g. Postgres) would connect here instead; see ADR-0003.
-  DBI::dbExecute(
-    con,
-    paste("ATTACH", DBI::dbQuoteString(con, path), "AS cdm (READ_ONLY)")
-  )
+cdmFromConDS <- function(resource) {
+  if (!inherits(resource, "SQLResourceClient") ||
+      !inherits(resource$getConnection(), "duckdb_connection")) {
+    stop("`resource` must be a DuckDB database resource.", call. = FALSE)
+  }
+  con <- resource$getConnection()
+  scratch <- DBI::dbQuoteString(con, tempfile(fileext = ".duckdb"))
+  DBI::dbExecute(con, paste("ATTACH IF NOT EXISTS", scratch, "AS scratch (READ_WRITE)"))
   CDMConnector::cdmFromCon(
     con,
-    cdmSchema = c(catalog = "cdm", schema = "main"),
-    writeSchema = c(catalog = "memory", schema = "main")
+    cdmSchema = "main",
+    writeSchema = c(catalog = "scratch", schema = "main")
   )
 }
