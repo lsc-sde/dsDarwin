@@ -49,6 +49,14 @@ test_that("two sessions open the same CDM file at once", {
   expect_identical(personCount(first), personCount(second))
 })
 
-test_that("cdmFromConDS refuses anything but a DuckDB resource", {
-  expect_error(cdmFromConDS(data.frame(a = 1)), "DuckDB")
+test_that("cdmFromConDS refuses anything but a database resource", {
+  expect_error(cdmFromConDS(data.frame(a = 1)), "must be a database resource")
+})
+
+test_that("cdmFromConDS refuses a database it has no write schema for", {
+  con <- DBI::dbConnect(duckdb::duckdb())
+  withr::defer(DBI::dbDisconnect(con, shutdown = TRUE))
+  attr(con, "dbms") <- "postgresql"
+
+  expect_error(cdmFromConDS(fakeResource(con)), "not supported yet")
 })

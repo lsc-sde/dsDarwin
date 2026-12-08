@@ -16,5 +16,9 @@ gibleedDuckdbFile <- function(env = parent.frame()) {
 gibleedResource <- function(path = gibleedDuckdbFile(env), env = parent.frame()) {
   con <- DBI::dbConnect(duckdb::duckdb(), dbdir = path, read_only = TRUE)
   withr::defer(DBI::dbDisconnect(con, shutdown = TRUE), env)
+  fakeResource(con)
+}
+
+fakeResource <- function(con) {
   structure(list(getConnection = function() con), class = c("SQLResourceClient", "ResourceClient"))
 }
