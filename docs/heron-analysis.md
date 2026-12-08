@@ -172,7 +172,7 @@ dependencies, installed in the Rock image at HERON's pinned versions.
 
 | HERON call | Package | In fedn | dsDarwin | Note |
 |---|---|---|---|---|
-| `cdmFromCon` | CDMConnector | inside `getProjectCDM` | **done differently** | dsDarwin's `cdmFromConDS` (iteration 3): CDM attached read-only, writable in-memory schema per session |
+| `cdmFromCon` | CDMConnector | inside `getProjectCDM` | **done differently** | dsDarwin's `cdmFromConDS`: CDM from an Opal DuckDB resource, opened read-only, writable scratch DuckDB per session |
 | `demographicsCohort` | CohortConstructor | `demographicsCohortDS` | **adapt** | broken: the client always sends `dsAssignSymbol` (`wrapperHelpers.R:102`), the server function has no such argument (`cohortConstructorDS.R:88`) |
 | `trimToDateRange` | CohortConstructor | – | **new** | `requireInDateRangeDS` is a different function (drops records instead of trimming) |
 | `summariseCharacteristics` | CohortCharacteristics | `summariseCharacteristicsDS` | **adapt** | threshold comes from the client (see below) |

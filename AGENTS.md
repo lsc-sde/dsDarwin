@@ -28,7 +28,7 @@ Every wrapped function becomes a pair:
 ```
 dsDarwin/
 ├── .agents/skills/        # shared agent skills; .claude/skills symlinks here
-├── dsCDMConnector/        # wraps CDMConnector: ds.cdmFromCon() -> cdmFromConDS() builds the session `cdm` from the admin's option dsDarwin.cdm.path
+├── dsCDMConnector/        # wraps CDMConnector: ds.cdmFromCon() -> cdmFromConDS() builds the session `cdm` from an Opal DuckDB resource (resourcer >= 1.6.0)
 ├── dsCohortConstructor/   # wraps CohortConstructor; folder = server package name
 │   ├── Client/            # client R package dsCohortConstructorClient: ds.* functions
 │   └── Server/            # server R package dsCohortConstructor: *DS assign/aggregate functions, baked into the Rock image
