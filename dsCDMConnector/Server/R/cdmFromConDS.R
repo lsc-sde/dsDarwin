@@ -1,37 +1,47 @@
 #' Build the session's OMOP CDM reference from an Opal resource
 #'
 #' Server side of `ds.cdmFromCon()`. Opens the OMOP CDM behind an Opal
-#' resource and returns it as a `cdm_reference` that stays in the server
-#' session.
+#' database resource and returns it as a `cdm_reference` that stays in the
+#' server session.
 #'
 #' @details Assign method. The analyst names only the Opal resource; the
-#'   database file comes from the resource URL the Opal admin set
-#'   (`duckdb:///path/to/cdm.duckdb`, resourcer >= 1.6.0), and Opal's
-#'   resource permissions decide who can use it (ADR-0003).
+#'   database and its credentials come from the resource the Opal admin set,
+#'   and Opal's resource permissions decide who can use it (ADR-0003).
 #'
-#'   resourcer opens the file read-only, so many sessions read it at once
-#'   and none can change it. Cohort tables go to `scratch`, a DuckDB file in
-#'   the session's temporary folder attached read-write. Both schemas are
-#'   fixed here, never taken from arguments, so no call can aim at other
-#'   tables.
-#' 
-#' For now , the cdm object is created using duckdb, but alowing other databases to be used in the future.
-#'
-#' @param resource The `ResourceClient` that `DSI::datashield.assign.resource()`
-#'   put in the session, for a DuckDB database resource.
+#' @param resource The `SQLResourceClient` that
+#'   `DSI::datashield.assign.resource()` put in the session, for a database
+#'   resource.
 #' @return A `cdm_reference` (see [CDMConnector::cdmFromCon()]).
 #' @export
 cdmFromConDS <- function(resource) {
-  if (!inherits(resource, "SQLResourceClient") ||
-      !inherits(resource$getConnection(), "duckdb_connection")) {
-    stop("`resource` must be a DuckDB database resource.", call. = FALSE)
+  if (!inherits(resource, "SQLResourceClient")) {
+    cli::cli_abort("{.arg resource} must be a database resource.")
   }
   con <- resource$getConnection()
-  scratch <- DBI::dbQuoteString(con, tempfile(fileext = ".duckdb"))
-  DBI::dbExecute(con, paste("ATTACH IF NOT EXISTS", scratch, "AS scratch (READ_WRITE)"))
+  writeSchema <- sessionWriteSchema(con)
   CDMConnector::cdmFromCon(
     con,
-    cdmSchema = "main",
-    writeSchema = c(catalog = "scratch", schema = "main")
+    cdmSchema = DBI::dbGetQuery(con, "SELECT current_schema() AS s")$s,
+    writeSchema = writeSchema
   )
+}
+
+
+sessionWriteSchema <- function(con) {
+  dbms <- CDMConnector::dbms(con)
+  switch(dbms,
+    duckdb = duckdbScratchSchema(con),
+    # Other databases go here: a schema only this session can write to.
+    cli::cli_abort("Database {.val {dbms}} is not supported yet.")
+  )
+}
+
+#' @description For now, the cdm object is created using duckdb, but alowing other databases to be used in the future.
+duckdbScratchSchema <- function(con) {
+  scratch <- DBI::dbQuoteString(con, tempfile(fileext = ".duckdb"))
+  DBI::dbExecute(
+    con,
+    paste("ATTACH IF NOT EXISTS", scratch, "AS scratch (READ_WRITE)")
+  )
+  c(catalog = "scratch", schema = "main")
 }
