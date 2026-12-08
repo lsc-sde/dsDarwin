@@ -47,6 +47,31 @@ publishPackages <- function(opal, packages, attempts = 5) {
   )
 }
 
+# The CDM as an Opal resource the analyst may view: project dsdarwin,
+# resource delphi. Recreated so a new DSDARWIN_CDM_PATH takes effect.
+addCdmResource <- function(opal, path, analyst) {
+  if (!opalr::opal.project_exists(opal, "dsdarwin")) {
+    opalr::opal.project_create(opal, "dsdarwin", title = "dsDarwin OMOP CDMs")
+  }
+  if (opalr::opal.resource_exists(opal, "dsdarwin", "delphi")) {
+    opalr::opal.resource_delete(opal, "dsdarwin", "delphi")
+  }
+  opalr::opal.resource_create(
+    opal,
+    "dsdarwin",
+    "delphi",
+    url = paste0("duckdb://", path),
+    description = "Delphi-100k OMOP CDM 5.4"
+  )
+  opalr::opal.resource_perm_add(
+    opal,
+    "dsdarwin",
+    "delphi",
+    analyst,
+    permission = "view"
+  )
+}
+
 addAnalyst <- function(opal, user, password) {
   if (!opalr::oadmin.user_exists(opal, user)) {
     opalr::oadmin.user_add(opal, user, password = password)
@@ -77,10 +102,10 @@ setupOpal <- function() {
   )
   on.exit(opalr::opal.logout(opal))
 
-  opalr::dsadmin.set_option(opal, "dsDarwin.cdm.path", cdmPath)
   opalr::dsadmin.set_option(opal, "nfilter.tab", "5")
   publishPackages(opal, serverPackages)
   addAnalyst(opal, env$OPAL_ANALYST_USER, env$OPAL_ANALYST_PASSWORD)
+  addCdmResource(opal, cdmPath, env$OPAL_ANALYST_USER)
   opalr::dsadmin.profile_enable(opal, "default")
 
   cli::cli_inform(c(
