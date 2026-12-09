@@ -41,3 +41,102 @@ DataShield wrapped versions of Darwin packages
 | | OmopSketch | `ds.summariseTrend` | ✅ | |
 | | PatientProfiles | `ds.addSexQuery` | ❌ | |
 | | OmopConstructor | `ds.buildObservationPeriod` | ✅ | |
+
+## Getting started
+
+This is the installation guide of the dsDarwin this will explain which studies can be run and what you need to have before running the code. 
+
+For this particular example we will be using the HERON - Characterisation study  
+
+### 1. Install Docker and Tilt
+
+Install Docker Desktop (or Docker Engine with the Compose v2 plugin), then install Tilt. 
+
+[Docker installation](https://docs.docker.com/get-docker/) 
+[Tilt installation](https://docs.tilt.dev/install.html)
+
+Make sure it is running using terminal or use Docker Desktop
+
+This will be useful commands: 
+
+```sh
+docker info
+tilt version
+```
+
+### 2. Install R and RStudio
+
+Install R first, then RStudio Desktop. In the same terminal, run `Rscript --version` to check that Tilt can find R. If the command is missing, add R's `bin` directory to your PATH and reopen the terminal. 
+
+[Download R](https://cran.r-project.org/)  
+[Download RStudio Desktop](https://posit.co/download/rstudio-desktop/)
+
+### 3. Configure `.Renviron`
+
+Download and extract the repository from GitHub, or clone it from a terminal if you have Git installed. [dsDarwin on GitHub](https://github.com/lsc-sde/dsDarwin)
+
+```sh
+git clone https://github.com/lsc-sde/dsDarwin.git
+cd dsDarwin
+```
+
+Using the .Renviron.example create your version of .Renviron this make sure you can add to the Opal your administrator credentials and analyst user. You can create your own admin or analyst info or you can copy from the example
+
+[Environment template](.Renviron.example) 
+[Docker Compose configuration](deploy/docker/docker-compose.yml)
+
+### 4. Start the local stack
+
+From the repository root, run these commands in your terminal.
+
+```sh
+cd deploy
+tilt up
+```
+
+Keep Tilt running. Press Space in the Tilt terminal to open its dashboard. The first run can take a while as Tilt builds the Rock image and downloads and loads Delphi-100k. 
+
+Wait for `setup-opal` to finish and check its logs for the message `Opal at http://localhost:8880 set up for 'analyst'.` The URL and username reflect your configuration.
+
+ This step publishes the server packages and prepares the analyst account and data resource.
+
+### 5. Install the client packages in RStudio
+
+In RStudio, choose **Session → Set Working Directory → Choose Directory** and select the top-level `dsDarwin` folder. Run the following in the RStudio Console. Until the dsDarwin client packages are available on CRAN, install them from this checkout, starting with the shared helper. You can install either all packages or keep the desired. See examples
+
+Install packages from Github
+
+```r
+install.packages("devtools")
+devtools::install_github("lsc-sde/dsDarwin", subdir = "helpers/dsDarwinHelpers/Client", ref = "main", upgrade = "never")
+devtools::install_github("lsc-sde/dsDarwin", subdir = "dsCDMConnector/Client", ref = "main", upgrade = "never")
+...
+```
+
+OR if using locally 
+
+```r
+install.packages("devtools")
+setwd("~/Documents/dsDarwin")
+devtools::install("helpers/dsDarwinHelpers/Client", upgrade = "never")
+devtools::install("dsCDMConnector/Client", upgrade = "never")
+...
+```
+
+### 6. Run the HERON study example
+
+[HERON study script](examples/Heron-study/CodeToRun.R)
+
+```r
+source("examples/Heron-study/CodeToRun.R")
+```
+
+Look for the exported CSV results and run log in `examples/Heron-study/Results/`.
+
+### 7. See the MLflow traces
+
+`tilt up` also starts MLflow, and Opal sends it a trace of every DataSHIELD call. 
+
+Open [http://localhost:5050](http://localhost:5050) (or the `mlflow` link in the Tilt dashboard) and go to **Experiments → Default → Traces**. Each trace shows the DataSHIELD calls Opal ran with how long each took and any error.
+
+[MLflow Docker Compose configuration](deploy/docker/docker-compose.mlflow.yml)
