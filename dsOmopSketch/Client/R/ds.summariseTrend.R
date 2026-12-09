@@ -3,9 +3,8 @@
 #' Client side of [OmopSketch::summariseTrend()].
 #'
 #' @details Sends an **aggregate** request; each server suppresses counts below
-#'   its `nfilter.tab`. Vectors go as comma-joined strings, `ageGroup` is
-#'   assigned on the server first with
-#'   [dsDarwinHelpersClient::assignAgeGroup()].
+#'   its `nfilter.tab`. Vectors and `ageGroup` are made on the server first
+#'   ([dsDarwinHelpersClient::assignValue()]) and passed by name.
 #'   Server function called: \code{summariseTrendDS}
 #'
 #' @inheritParams ds.summariseObservationPeriod
@@ -41,13 +40,13 @@ ds.summariseTrend <- function(cdm = "cdm",
   wrapper(
     datasources = datasources,
     cdm = dsDarwinHelpersClient::AsSymbol(cdm),
-    event = dsDarwinHelpersClient::encodeVector(event),
-    episode = dsDarwinHelpersClient::encodeVector(episode),
-    output = dsDarwinHelpersClient::encodeVector(output),
+    event = dsDarwinHelpersClient::assignValue(event, "event", datasources),
+    episode = dsDarwinHelpersClient::assignValue(episode, "episode", datasources),
+    output = dsDarwinHelpersClient::assignValue(output, "output", datasources),
     interval = interval,
     ageGroup = dsDarwinHelpersClient::assignAgeGroup(ageGroup, datasources),
     sex = sex,
     inObservation = inObservation,
-    dateRange = dsDarwinHelpersClient::encodeVector(dateRange)
+    dateRange = dsDarwinHelpersClient::assignValue(dateRange, "dateRange", datasources)
   )
 }

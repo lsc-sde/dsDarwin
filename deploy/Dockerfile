@@ -18,7 +18,6 @@ RUN Rscript -e 'pak::pak(c( \
 # the image so Rock can load them at runtime. The installer handles package
 # dependencies and checks that each server package loads.
 # After deployment, publish the DataSHIELD methods in Opal with
-# opalr::dsadmin.publish_package(). See examples/concept-cohort.R.
 COPY . /tmp/dsdarwin
 RUN Rscript /tmp/dsdarwin/deploy/scripts/install-server-packages.R /tmp/dsdarwin \
  && rm -rf /tmp/dsdarwin

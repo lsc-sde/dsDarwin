@@ -24,7 +24,7 @@ test_that("renameCohortDS renames only the cohortId given", {
 })
 
 test_that("renameCohortDS never touches a CDM table that is not a cohort", {
-  expect_error(renameCohortDS(gibleedCdm(), "person", "x"), "person")
+  expect_error(renameCohortDS(gibleedCdm(), "person", "x"), "cohort_table")
 })
 
 test_that("renameCohortDS refuses a cohort that does not exist", {

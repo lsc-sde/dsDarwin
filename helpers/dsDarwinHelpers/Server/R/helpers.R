@@ -39,27 +39,40 @@ checkSubsetAllowed <- function() {
   dsBase::checkPermissivePrivacyControlLevel(c("permissive", "banana", "carrot"))
 }
 
-#' Check where a cohort may be written
+#' Check a cohort to summarise
 #'
-#' `cdm` must be a `cdm_reference`, and `name` may be new or an existing
-#' cohort, never another CDM table (e.g. `person`).
+#' `cdm` must be a `cdm_reference`, `cdm[[cohort]]` an existing
+#' `cohort_table`, and every `cohortId` one of its cohort definition ids.
+#' Messages name the argument only, never values or table contents.
 #'
 #' @param cdm The session's `cdm_reference`.
-#' @param name Name of the cohort table to write in `cdm`.
+#' @param cohort Name of the cohort table in `cdm`.
+#' @param cohortId `NULL` or cohort definition ids to check.
 #' @return `NULL`, invisibly; stops otherwise.
 #' @export
-checkCohortTarget <- function(cdm, name) {
+checkCohortTable <- function(cdm, cohort, cohortId = NULL) {
   if (!inherits(cdm, "cdm_reference")) {
     cli::cli_abort(c(
       "{.arg cdm} must be a {.cls cdm_reference}.",
       x = "You supplied {.cls {class(cdm)}}."
     ))
   }
-  if (name %in% names(cdm) && !inherits(cdm[[name]], "cohort_table")) {
+  if (!is.character(cohort) || length(cohort) != 1 || !cohort %in% names(cdm) ||
+        !inherits(cdm[[cohort]], "cohort_table")) {
     cli::cli_abort(c(
-      "{.arg name} {.val {name}} is a CDM table, not a cohort.",
-      i = "Use a new name or an existing cohort."
+      "{.arg cohort} must name a cohort table in the cdm.",
+      i = "Build it first, e.g. with {.fn ds.demographicsCohort}."
     ))
+  }
+  if (is.null(cohortId)) {
+    return(invisible(NULL))
+  }
+  ids <- omopgenerics::settings(cdm[[cohort]])$cohort_definition_id
+  if (!all(cohortId %in% ids)) {
+    cli::cli_abort(
+      "{.arg cohortId} must be ids of cohorts in {.arg cohort}.",
+      call = NULL
+    )
   }
   invisible(NULL)
 }
@@ -98,27 +111,16 @@ applyDisclosureControl <- function(result) {
   result
 }
 
-#' Decode a vector sent to an aggregate method
+#' Check an age group without echoing it
 #'
-#' Opal refuses `c()` inside an aggregate call, so clients send a vector as
-#' one comma-joined string (`dsDarwinHelpersClient::encodeVector()`).
+#' Runs [omopgenerics::validateAgeGroupArgument()], replacing its error with
+#' one that holds no values: an analyst can point `ageGroup` at a server
+#' object.
 #'
-#' @param x `NULL` or a single string, e.g. `"2012-01-01,NA"`.
-#' @return A character vector, `"NA"` as `NA`; `NULL` for `NULL`.
+#' @param ageGroup The age group argument, as it reached the server.
+#' @param multipleAgeGroup As in omopgenerics.
+#' @return `NULL`, invisibly; stops otherwise.
 #' @export
-decodeVector <- function(x) {
-  if (is.null(x)) {
-    return(NULL)
-  }
-  if (!is.character(x) || length(x) != 1) {
-    cli::cli_abort("A vector argument must arrive as one string, e.g. {.val a,b}.")
-  }
-  values <- strsplit(x, ",", fixed = TRUE)[[1]]
-  values[values == "NA"] <- NA
-  values
-}
-
-# CheckAgeGroup needd mostly to check the if error messages is not conatining the sensetive information
 checkAgeGroup <- function(ageGroup, multipleAgeGroup = TRUE) {
   tryCatch(
     omopgenerics::validateAgeGroupArgument(

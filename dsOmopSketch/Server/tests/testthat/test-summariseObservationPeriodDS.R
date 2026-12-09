@@ -9,7 +9,7 @@ test_that("summariseObservationPeriodDS matches OmopSketch for HERON's arguments
   out <- suppressMessages(summariseObservationPeriodDS(
     cdm,
     byOrdinal = TRUE, sex = FALSE, quality = FALSE, missingData = FALSE,
-    dateRange = "2000-01-01,NA"
+    dateRange = c("2000-01-01", NA)
   ))
   expectSameResult(out, nativeSuppressed(native, 5))
 })
@@ -17,7 +17,6 @@ test_that("summariseObservationPeriodDS matches OmopSketch for HERON's arguments
 test_that("summariseObservationPeriodDS refuses a malformed dateRange", {
   withr::local_options(nfilter.tab = 5)
   expect_error(summariseObservationPeriodDS(gibleedCdm(), dateRange = "2000-01-01"), "dateRange")
-  expect_error(summariseObservationPeriodDS(gibleedCdm(), dateRange = c("2000-01-01", NA)), "one string")
 })
 
 test_that("summariseObservationPeriodDS passes ageGroup and estimates", {
@@ -33,7 +32,7 @@ test_that("summariseObservationPeriodDS passes ageGroup and estimates", {
   ))
   out <- suppressMessages(summariseObservationPeriodDS(
     cdm,
-    estimates = "median,min,max",
+    estimates = c("median", "min", "max"),
     quality = FALSE,
     missingData = FALSE,
     ageGroup = ageGroup
