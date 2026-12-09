@@ -108,8 +108,8 @@ Install packages from Github
 
 ```r
 install.packages("devtools")
-devtools::install_github("lsc-sde/dsDarwin", subdir = "helpers/dsDarwinHelpers/Client", ref = "main", upgrade = "never")
-devtools::install_github("lsc-sde/dsDarwin", subdir = "dsCDMConnector/Client", ref = "main", upgrade = "never")
+devtools::install_github("lsc-sde/dsDarwin", subdir = "helpers/dsDarwinHelpers/Client", ref = "main")
+devtools::install_github("lsc-sde/dsDarwin", subdir = "dsCDMConnector/Client", ref = "main")
 ...
 ```
 
@@ -118,8 +118,8 @@ OR if using locally
 ```r
 install.packages("devtools")
 setwd("~/Documents/dsDarwin")
-devtools::install("helpers/dsDarwinHelpers/Client", upgrade = "never")
-devtools::install("dsCDMConnector/Client", upgrade = "never")
+devtools::install("helpers/dsDarwinHelpers/Client")
+devtools::install("dsCDMConnector/Client")
 ...
 ```
 
@@ -128,6 +128,7 @@ devtools::install("dsCDMConnector/Client", upgrade = "never")
 [HERON study script](examples/Heron-study/CodeToRun.R)
 
 ```r
+readRenviron(".Renviron") #Or in Rstudio set working directory
 source("examples/Heron-study/CodeToRun.R")
 ```
 
