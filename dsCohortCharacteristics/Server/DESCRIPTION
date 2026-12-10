@@ -1,0 +1,24 @@
+Package: dsCohortCharacteristics
+Title: DataSHIELD Server Functions for 'CohortCharacteristics'
+Version: 0.0.1
+Authors@R: person("dsDarwin", "contributors", role = c("aut", "cre"), email = "karectl@lthtr.nhs.uk")
+Description: Server-side DataSHIELD functions that wrap 'CohortCharacteristics'
+    from DARWIN EU. They run in the Rock R server next to an OMOP CDM and return
+    only disclosure-checked summarised results.
+License: Apache License (>= 2)
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Depends:
+    R (>= 4.1.0)
+Imports:
+    CohortCharacteristics,
+    dsDarwinHelpers
+Suggests:
+    CohortConstructor,
+    duckdb,
+    omock,
+    omopgenerics,
+    testthat (>= 3.0.0),
+    withr
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.1

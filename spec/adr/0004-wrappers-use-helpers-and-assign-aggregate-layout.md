@@ -1,6 +1,6 @@
 # ADR-0004: Wrapped functions reuse the dsDarwinHelpers and are filed by assign or aggregate
 
-**Status:** Proposed
+**Status:** Accepted  
 **Date:** 2026-11-23
 
 ADR threshold met: expensive to reverse. It sets the shape of every client/server pair in every wrapped DARWIN package, so changing it later means reworking all of them.

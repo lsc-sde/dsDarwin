@@ -42,52 +42,40 @@ summariseCustomObservationPeriod <- function(cdm,
                                              name,
                                              datasources) {
   omopgenerics::logMessage(paste0("Building observation period ", name))
-  # NOT DEVELOPED [step 9] ds.buildObservationPeriod -> buildObservationPeriodDS
-  #   (dsOmopConstructor, assign). Stored as `cdm_op` so `cdm` keeps the
-  #   original observation_period. Blocked on: Inf through Opal.
-  # ds.buildObservationPeriod(
-  #   cdm = cdm,
-  #   newobj = "cdm_op",
-  #   collapseDays = collapseDays,
-  #   persistenceDays = persistenceDays,
-  #   datasources = datasources
-  # )
-  res1 <- NULL
-  res2 <- NULL
+  # Stored as `cdm_op` so `cdm` keeps the original observation_period.
+  ds.buildObservationPeriod(
+    cdm = cdm,
+    newobj = "cdm_op",
+    collapseDays = collapseDays,
+    persistenceDays = persistenceDays,
+    datasources = datasources
+  )
 
   omopgenerics::logMessage(paste0(
     "Summarise observation period table: ", name
   ))
-  # NOT DEVELOPED [step 6] ds.summariseObservationPeriod ->
-  #   summariseObservationPeriodDS (dsOmopSketch, aggregate).
-  #   Blocked on: suppression rule (#16); dates go as ISO strings (step 4).
-  # res1 <- bindServers(ds.summariseObservationPeriod(
-  #   cdm = "cdm_op",
-  #   byOrdinal = TRUE,
-  #   sex = FALSE,
-  #   ageGroup = NULL,
-  #   dateRange = dateRange,
-  #   quality = FALSE,
-  #   missingData = FALSE,
-  #   datasources = datasources
-  # ))
+  res1 <- bindServers(ds.summariseObservationPeriod(
+    cdm = "cdm_op",
+    byOrdinal = TRUE,
+    sex = FALSE,
+    dateRange = dateRange,
+    quality = FALSE,
+    missingData = FALSE,
+    datasources = datasources
+  ))
 
   omopgenerics::logMessage(paste0(
     "Summarise trends of observation period: ", name
   ))
-  # NOT DEVELOPED [step 8] ds.summariseTrend -> summariseTrendDS
-  #   (dsOmopSketch, aggregate). Blocked on: suppression rule (#16),
-  #   character vectors through Opal.
-  # res2 <- bindServers(ds.summariseTrend(
-  #   cdm = "cdm_op",
-  #   ageGroup = NULL,
-  #   sex = FALSE,
-  #   episode = "observation_period",
-  #   interval = "years",
-  #   output = c("record", "person", "person-days", "age"),
-  #   dateRange = dateRange,
-  #   datasources = datasources
-  # ))
+  res2 <- bindServers(ds.summariseTrend(
+    cdm = "cdm_op",
+    sex = FALSE,
+    episode = "observation_period",
+    interval = "years",
+    output = c("record", "person", "person-days", "age"),
+    dateRange = dateRange,
+    datasources = datasources
+  ))
 
   result <- Filter(Negate(is.null), list(
     addObservationPeriodName(res1, name),
@@ -99,9 +87,9 @@ summariseCustomObservationPeriod <- function(cdm,
   omopgenerics::bind(result)
 }
 
-# Not ported: HERON's isTableEmpty() loop (steps 7 and 8 drop empty tables on
-# the server), dropSourceTable() (session tables vanish at logout),
-# PatientProfiles::addSexQuery() (unreached with sex = FALSE).
+# Not ported: HERON's isTableEmpty() loop (OmopSketch skips empty tables on
+# the server; the clinical records step reports them), dropSourceTable()
+# (session tables vanish at logout), listSourceTables().
 databaseCharacteristics <- function(cdm,
                                     omopTableName,
                                     sex,
@@ -110,31 +98,25 @@ databaseCharacteristics <- function(cdm,
                                     inObservation,
                                     dateRange,
                                     datasources) {
-  if (!is.null(ageGroup)) {
-    # HERON binds a general and an age-group population cohort on the
-    # server: no pair is planned for that bind yet.
-    cli::cli_abort(c(
-      "{.arg ageGroup} is not supported yet.",
-      i = "HERON's released run uses {.code ageGroup = NULL}."
-    ))
-  }
+  omopgenerics::validateAgeGroupArgument(ageGroup, multipleAgeGroup = FALSE)
 
   startTime <- Sys.time()
   result <- list()
 
   cli::cli_inform(paste(cli::symbol$arrow_right, "Getting cdm snapshot"))
-  # NOT DEVELOPED [step 1] ds.summariseOmopSnapshot -> summariseOmopSnapshotDS
-  #   (dsOmopSketch, aggregate). First aggregate.
-  #   Blocked on: suppression rule (#16).
-  # result$snapshot <- bindServers(ds.summariseOmopSnapshot(
-  #   cdm = cdm,
-  #   datasources = datasources
-  # ))
+  # [step 1] dsOmopSketch aggregate.
+  result$snapshot <- bindServers(ds.summariseOmopSnapshot(
+    cdm = cdm,
+    datasources = datasources
+  ))
 
   cli::cli_inform(paste(
     cli::symbol$arrow_right, "Getting population characteristics"
   ))
   sexCohort <- if (sex) "Both"
+  # NOT DEVELOPED: with ageGroup HERON binds the general population and one
+  #   cohort per age range (omopgenerics::bind) into `population`. Only
+  #   step 5 reads them, so the general population is enough for now.
   ds.demographicsCohort(
     cdm = cdm,
     name = "population",
@@ -154,102 +136,108 @@ databaseCharacteristics <- function(cdm,
   ds.trimToDateRange(
     cdm = cdm,
     cohort = "population",
-    dateRange = dateRange,
+    dateRange = dateRange %||% c(NA, NA),
     datasources = datasources
   )
 
-  # NOT DEVELOPED [step 5] ds.summariseCharacteristics ->
-  #   summariseCharacteristicsDS (dsCohortCharacteristics, aggregate).
-  #   Blocked on: nested list through Opal; suppression of quantiles,
-  #   min/max and density estimates (#16).
-  # result$populationCharacteristics <- bindServers(
-  #   ds.summariseCharacteristics(
-  #     cohort = paste0(cdm, "$population"),
-  #     estimates = list(
-  #       date = c("min", "q25", "median", "q75", "max"),
-  #       numeric = c(
-  #         "min", "q25", "median", "q75", "max", "mean", "sd", "density"
-  #       ),
-  #       categorical = c("count", "percentage"),
-  #       binary = c("count", "percentage")
-  #     ),
-  #     datasources = datasources
-  #   )
-  # )
+  # NOT DEVELOPED ds.addSexQuery -> addSexQueryDS (dsPatientProfiles,
+  #   assign). Only reached with sex = TRUE; adds the sex column used by
+  #   step 5.
+  # if (sex) {
+  #   ds.addSexQuery(cohort = paste0(cdm, "$population"), datasources = datasources)
+  # }
+
+  # [step 5] dsCohortCharacteristics aggregate. `estimates` is made on the
+  #   server with ds.make first (assignValue), as ageGroup is.
+  result$populationCharacteristics <- bindServers(ds.summariseCharacteristics(
+    cdm = cdm,
+    cohort = "population",
+    estimates = list(
+      date = c("min", "q25", "median", "q75", "max"),
+      numeric = c(
+        "min", "q25", "median", "q75", "max", "mean", "sd", "density"
+      ),
+      categorical = c("count", "percentage"),
+      binary = c("count", "percentage")
+    ),
+    datasources = datasources
+  ))
 
   cli::cli_inform(paste(cli::symbol$arrow_right, "Summarising person table"))
-  # NOT DEVELOPED [step 2] ds.summarisePerson -> summarisePersonDS
-  #   (dsOmopSketch, aggregate). Blocked on: suppression rule (#16).
-  # result$person <- bindServers(ds.summarisePerson(
-  #   cdm = cdm,
-  #   datasources = datasources
-  # ))
+  # [step 2] dsOmopSketch aggregate.
+  result$person <- bindServers(ds.summarisePerson(
+    cdm = cdm,
+    datasources = datasources
+  ))
 
   cli::cli_inform(paste(
     cli::symbol$arrow_right, "Summarising clinical records"
   ))
-  # NOT DEVELOPED [step 7] ds.summariseClinicalRecords ->
-  #   summariseClinicalRecordsDS (dsOmopSketch, aggregate). Server drops
-  #   empty tables. Blocked on: character vectors through Opal;
-  #   conceptSummary small cells.
-  # result$clinicalRecords <- bindServers(ds.summariseClinicalRecords(
-  #   cdm = cdm,
-  #   omopTableName = omopTableName,
-  #   recordsPerPerson = c("median", "q25", "q75", "min", "max"),
-  #   sex = FALSE,
-  #   ageGroup = NULL,
-  #   dateRange = dateRange,
-  #   conceptSummary = TRUE,
-  #   missingData = TRUE,
-  #   datasources = datasources
-  # ))
+  # [step 7] Vectors are made on the server first (assignValue); OmopSketch
+  # skips empty tables, so the tables missing from the result are the empty
+  # ones (HERON's isTableEmpty() message).
+  clinicalRecords <- ds.summariseClinicalRecords(
+    cdm = cdm,
+    omopTableName = omopTableName,
+    recordsPerPerson = c("median", "q25", "q75", "min", "max"),
+    sex = FALSE,
+    dateRange = dateRange,
+    conceptSummary = TRUE,
+    missingData = TRUE,
+    datasources = datasources
+  )
+
+  #Essentially isEmptyTable() function 
+  for (server in names(clinicalRecords)) {
+    covered <- intersect(omopTableName, clinicalRecords[[server]]$group_level)
+    cli::cli_inform("{server}: the characterisation will focus on 
+    the following OMOP tables: {covered}")
+  }
+  result$clinicalRecords <- bindServers(clinicalRecords)
 
   cli::cli_inform(paste(
     cli::symbol$arrow_right, "Summarising observation period"
   ))
-  # NOT DEVELOPED [step 6] ds.summariseObservationPeriod
-  #   (see summariseCustomObservationPeriod).
-  # result$observationPeriod <- bindServers(ds.summariseObservationPeriod(
-  #   cdm = cdm,
-  #   sex = sex,
-  #   ageGroup = ageGroup,
-  #   dateRange = dateRange,
-  #   datasources = datasources
-  # ))
+  # [step 6] dsOmopSketch aggregate. ageGroup goes as given: the labels
+  #   validation adds ("0 to 19") cannot cross Opal.
+  result$observationPeriod <- bindServers(ds.summariseObservationPeriod(
+    cdm = cdm,
+    sex = sex,
+    ageGroup = ageGroup,
+    dateRange = dateRange,
+    datasources = datasources
+  ))
 
   cli::cli_inform(paste(
     cli::symbol$arrow_right, "Summarising observation period trends"
   ))
-  # NOT DEVELOPED [step 8] ds.summariseTrend
-  #   (see summariseCustomObservationPeriod).
-  # result$trend <- bindServers(ds.summariseTrend(
-  #   cdm = cdm,
-  #   episode = "observation_period",
-  #   event = "observation_period",
-  #   output = "person-days",
-  #   interval = interval,
-  #   sex = FALSE,
-  #   ageGroup = NULL,
-  #   dateRange = dateRange,
-  #   inObservation = inObservation,
-  #   datasources = datasources
-  # ))
+  # [step 8] dsOmopSketch aggregate.
+  result$trend <- bindServers(ds.summariseTrend(
+    cdm = cdm,
+    episode = "observation_period",
+    event = "observation_period",
+    output = "person-days",
+    interval = interval,
+    sex = FALSE,
+    dateRange = dateRange,
+    inObservation = inObservation,
+    datasources = datasources
+  ))
 
   cli::cli_inform(paste(
     cli::symbol$arrow_right, "Summarising clinical records trends"
   ))
-  # NOT DEVELOPED [step 8] ds.summariseTrend, server drops empty tables.
-  # result$clinical_trend <- bindServers(ds.summariseTrend(
-  #   cdm = cdm,
-  #   event = omopTableName,
-  #   output = "record",
-  #   interval = interval,
-  #   sex = FALSE,
-  #   ageGroup = NULL,
-  #   dateRange = dateRange,
-  #   inObservation = inObservation,
-  #   datasources = datasources
-  # ))
+  # [step 8] OmopSketch skips empty tables.
+  result$clinical_trend <- bindServers(ds.summariseTrend(
+    cdm = cdm,
+    event = omopTableName,
+    output = "record",
+    interval = interval,
+    sex = FALSE,
+    dateRange = dateRange,
+    inObservation = inObservation,
+    datasources = datasources
+  ))
 
   dur <- abs(as.numeric(Sys.time() - startTime, units = "secs"))
   cli::cli_inform(paste(

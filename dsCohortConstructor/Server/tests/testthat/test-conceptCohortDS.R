@@ -49,3 +49,8 @@ test_that("inst/DATASHIELD declares conceptCohortDS as an assign method only", {
   expect_match(dcf[, "AssignMethods"], "demographicsCohortDS")
   expect_false(any(c("AggregateMethods", "Options") %in% colnames(dcf)))
 })
+
+test_that("conceptCohortDS is blocked when the admin's privacy level forbids subsetting", {
+  withr::local_options(datashield.privacyControlLevel = "non-permissive")
+  expect_error(conceptCohortDS(gibleedCdm(), "gi_bleed", 192671, "gibleed"), "BLOCKED")
+})

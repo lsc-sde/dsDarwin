@@ -15,8 +15,8 @@ demographicsCohortDS <- function(cdm,
                                  ageRange = NULL,
                                  sex = NULL,
                                  minPriorObservation = NULL) {
+  dsDarwinHelpers::checkSubsetAllowed()
   ageRange <- parametersValidation(name, ageRange, sex, minPriorObservation)
-  dsDarwinHelpers::checkCohortTarget(cdm, name)
 
   cdm[[name]] <- CohortConstructor::demographicsCohort(
     cdm,

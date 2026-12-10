@@ -1,0 +1,26 @@
+Package: dsCDMConnector
+Title: DataSHIELD Server Functions for 'CDMConnector'
+Version: 0.0.1
+Authors@R: person("dsDarwin", "contributors", role = c("aut", "cre"), email = "karectl@lthtr.nhs.uk")
+Description: Server-side DataSHIELD functions that wrap 'CDMConnector' from
+    DARWIN EU. They run in the Rock R server and build the session's OMOP CDM
+    reference from an Opal DuckDB resource set by the server's admin.
+License: Apache License (>= 2)
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Depends:
+    R (>= 4.1.0)
+Imports:
+    CDMConnector,
+    cli,
+    DBI
+Suggests:
+    CohortConstructor,
+    dplyr,
+    duckdb,
+    omock,
+    omopgenerics,
+    testthat (>= 3.0.0),
+    withr
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.1
