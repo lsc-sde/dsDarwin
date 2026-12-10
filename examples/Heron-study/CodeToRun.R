@@ -9,11 +9,11 @@
 # tilt up runs deploy/scripts/setup-opal.R):
 #   - server packages published: dsCDMConnector, dsCohortConstructor,
 #     dsOmopSketch, dsCohortCharacteristics, dsOmopConstructor
-#   - the CDM as Opal resource dsdarwin.delphi (duckdb:///..., ADR-0003),
-#     viewable by the analyst
+#   - the CDM as Opal resources study1.delphi and study2.delphi (one project
+#     per study, duckdb:///..., ADR-0003), viewable by the analyst
 #   - the analyst user
 # Server session objects:
-#   cdm_resource    the resource client for dsdarwin.delphi
+#   cdm_resource    the resource client for <study>.delphi
 #   cdm             cdm_reference: CDM opened read-only, cohorts written to a
 #                   per-session scratch DuckDB
 #   cdm$population  cohort_table built by ds.demographicsCohort
@@ -45,7 +45,14 @@ studyDir <- if (length(scriptFile) > 0) {
 url <- Sys.getenv("OPAL_URL", "http://localhost:8880")
 builder <- DSI::newDSLoginBuilder()
 builder$append(
-  server = "local",
+  server = "study1",
+  url = url,
+  user = Sys.getenv("OPAL_ANALYST_USER"),
+  password = Sys.getenv("OPAL_ANALYST_PASSWORD"),
+  driver = "OpalDriver"
+)
+builder$append(
+  server = "study2",
   url = url,
   user = Sys.getenv("OPAL_ANALYST_USER"),
   password = Sys.getenv("OPAL_ANALYST_PASSWORD"),
@@ -53,7 +60,10 @@ builder$append(
 )
 conns <- DSI::datashield.login(builder$build())
 
-ds.cdmFromCon("dsdarwin.delphi", datasources = conns)
+ds.cdmFromCon(
+  list(study1 = "study1.delphi", study2 = "study2.delphi"),
+  datasources = conns
+)
 
 # Applied again at export; each server has already suppressed with its own
 # threshold (#16).
@@ -65,6 +75,9 @@ dateRange <- as.Date(c(NA, NA))
 runCharacterisation <- TRUE
 runOmopConstructor <- TRUE
 
-source(file.path(studyDir, "RunCharacterisation.R"))
 
-DSI::datashield.logout(conns)
+#Clean up after running the characterisation so no R stale sessions
+tryCatch(
+  source(file.path(studyDir, "RunCharacterisation.R")),
+  finally = DSI::datashield.logout(conns)
+)

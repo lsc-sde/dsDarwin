@@ -99,8 +99,17 @@ if (length(result) == 0) {
 } else {
   result <- omopgenerics::bind(result)
   omopgenerics::logMessage("Exporting results")
+
   omopgenerics::exportSummarisedResult(
-    result,
+    dplyr::filter(result, .data$cdm_name == "study1"),
+    minCellCount = minCellCount,
+    path = outputFolder,
+    fileName = "result_characterisation_{cdm_name}_{date}.csv",
+    logSqlPath = NULL
+  )
+  #Export results for study2
+  omopgenerics::exportSummarisedResult(
+    dplyr::filter(result, .data$cdm_name == "study2"),
     minCellCount = minCellCount,
     path = outputFolder,
     fileName = "result_characterisation_{cdm_name}_{date}.csv",
