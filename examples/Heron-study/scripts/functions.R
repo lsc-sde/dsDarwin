@@ -1,15 +1,29 @@
 # HERON's CharacterisationCode/scripts/functions.R as client-side
 # compositions of ds.* calls. Each ds.* aggregate returns one
-# summarised_result per server; bindServers() makes it one.
+# summarised_result per server; bindServers() makes it one, with
+# cdm_name set to the server name.
 # `NOT DEVELOPED [step N]`: the intended call, commented out until its pair
 # exists. Order and blockers:
 # spec/iteration-plans/iteration-9-heron-study-plan.md
 
+
+# Bind servers is a function that binds the servers together into one 
+# summarised result when we call the ds. aggregates
+# We will have a data frame
 bindServers <- function(x) {
   if (is.null(x)) {
     return(NULL)
   }
-  omopgenerics::bind(unname(x))
+  #Set cdm_name to the server name so each study's rows stay apart
+  for (server in names(x)) {
+    result <- x[[server]]
+    renamed <- dplyr::mutate(result, cdm_name = server)
+    x[[server]] <- omopgenerics::newSummarisedResult(
+      renamed,
+      settings = omopgenerics::settings(result)
+    )
+  }
+  omopgenerics::bind(x)
 }
 
 addObservationPeriodName <- function(x, name) {
@@ -77,6 +91,8 @@ summariseCustomObservationPeriod <- function(cdm,
     datasources = datasources
   ))
 
+  # Tag both summaries with the variant name (e.g. "First to last") and drop
+  # any NULL, so bind() only gets real results.
   result <- Filter(Negate(is.null), list(
     addObservationPeriodName(res1, name),
     addObservationPeriodName(res2, name)
@@ -84,6 +100,7 @@ summariseCustomObservationPeriod <- function(cdm,
   if (length(result) == 0) {
     return(NULL)
   }
+  # res1 + res2 into one summarised_result; rows keep their study1/study2 label.
   omopgenerics::bind(result)
 }
 
