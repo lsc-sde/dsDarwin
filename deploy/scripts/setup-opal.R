@@ -41,27 +41,30 @@ retry <- function(what, f, attempts = 5, wait = 2) {
 }
 
 # -----------------------------------------------------------
-# 3. CDM resource
+# 3. CDM resources: one project per study
 # -----------------------------------------------------------
-# The CDM as an Opal resource the analyst may view: project dsdarwin,
-# resource delphi. Recreated so a new DSDARWIN_CDM_PATH takes effect.
-addCdmResource <- function(opal, path, analyst) {
-  if (!opalr::opal.project_exists(opal, "dsdarwin")) {
-    opalr::opal.project_create(opal, "dsdarwin", title = "dsDarwin OMOP CDMs")
+# Like the DataSHIELD workshop's CNSIM1..3 on one Opal: each study is a project
+# with resource delphi, all on the same CDM file. Recreated so a new
+# DSDARWIN_CDM_PATH takes effect.
+studies <- c("study1", "study2")
+
+addCdmResource <- function(opal, project, path, analyst) {
+  if (!opalr::opal.project_exists(opal, project)) {
+    opalr::opal.project_create(opal, project, title = paste("dsDarwin", project))
   }
-  if (opalr::opal.resource_exists(opal, "dsdarwin", "delphi")) {
-    opalr::opal.resource_delete(opal, "dsdarwin", "delphi")
+  if (opalr::opal.resource_exists(opal, project, "delphi")) {
+    opalr::opal.resource_delete(opal, project, "delphi")
   }
   opalr::opal.resource_create(
     opal,
-    "dsdarwin",
+    project,
     "delphi",
     url = paste0("duckdb://", path),
     description = "Delphi-100k OMOP CDM 5.4"
   )
   opalr::opal.resource_perm_add(
     opal,
-    "dsdarwin",
+    project,
     "delphi",
     analyst,
     permission = "view"
@@ -110,7 +113,10 @@ setupOpal <- function() {
     }
   })
   addAnalyst(opal, env$OPAL_ANALYST_USER, env$OPAL_ANALYST_PASSWORD)
-  addCdmResource(opal, cdmPath, env$OPAL_ANALYST_USER)
+  #Add the CDM resources for each study
+  for (study in studies) {
+    addCdmResource(opal, study, cdmPath, env$OPAL_ANALYST_USER)
+  }
   opalr::dsadmin.profile_enable(opal, "default")
 
   cli::cli_inform(c(
