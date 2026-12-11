@@ -1,6 +1,6 @@
 # dsDarwin
 
-DataShield wrapped versions of Darwin packages
+Standardised analytical packages from **DARWIN EU** and **OHDSI** provide validated, reproducible methods for generating real-world evidence across Observational Medical Outcomes Partnership (**OMOP**) Common Data Model databases. Conducting these analyses through a federated network model is essential because it allows researchers to query diverse, multi-institutional patient populations without centralising sensitive clinical data or breaching governance boundaries. **DataSHIELD** offers a mature, privacy-preserving infrastructure specifically engineered for such federated execution, preventing individual-level data disclosure while returning non-disclosive summary statistics. This repository bridges that gap by wrapping DARWIN EU and OHDSI analytical packages into DataSHIELD-compatible server and client interfaces, enabling privacy-preserving federated execution directly over OMOP-mapped data nodes.
 
 ## Packages
 
