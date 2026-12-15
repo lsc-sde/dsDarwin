@@ -46,6 +46,7 @@ dsDarwin/
 ├── examples/              # runnable analyses: cdm-test.R; Heron-study/ (HERON CodeToRun through DataSHIELD, analyst side; undeveloped calls marked)
 ├── docs/                  # agent-setup.md, heron-analysis.md (HERON targets vs fedn, #12); (planned) wrapping guide, CONTRIBUTING.md
 ├── spec/                  # ADRs, constraints, iteration plans
+├── website/               # Zensical site source (zensical.toml): index.md + symlinks to spec/ and docs/; preview: uvx zensical serve
 └── .github/workflows/     # (planned) CI: R CMD check, Rock image build and push
 ```
 
