@@ -1,11 +1,16 @@
 Package: dsCohortCharacteristics
 Title: DataSHIELD Server Functions for 'CohortCharacteristics'
 Version: 0.0.1
-Authors@R: person("dsDarwin", "contributors", role = c("aut", "cre"), email = "karectl@lthtr.nhs.uk")
+Authors@R: c(
+    person("dsDarwin", "contributors", role = c("aut", "cre"), email = "karectl@lthtr.nhs.uk"),
+    person("Vishnu", "Chandrabalan", role = "aut", email = "Vishnu.Chandrabalan@LTHTR.nhs.uk"),
+    person("Ian", "Farr", role = "aut", email = "Ian.Farr@LTHTR.nhs.uk"),
+    person("Artur", "Zinnurov", role = "aut", email = "artur.zinnurov@lthtr.nhs.uk")
+  )
 Description: Server-side DataSHIELD functions that wrap 'CohortCharacteristics'
     from DARWIN EU. They run in the Rock R server next to an OMOP CDM and return
     only disclosure-checked summarised results.
-License: Apache License (>= 2)
+License: Apache License 2.0
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Depends:
