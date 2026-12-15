@@ -58,3 +58,7 @@ man/
 
 #gitignore the results folder 
 /examples/Heron-study/Results
+# Zensical build output
+/site/
+# pkgdown build output
+**/Client/docs/
