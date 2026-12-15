@@ -6,7 +6,7 @@ Description: Client-side DataSHIELD functions that wrap 'OmopSketch' from
     DARWIN EU. Each one sends a call to the matching server function in
     'dsOmopSketch' and returns the disclosure-checked summarised result of
     every server.
-License: Apache License (>= 2)
+License: Apache License 2.0
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Imports:
