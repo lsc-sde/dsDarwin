@@ -3,31 +3,23 @@
 #' Describes who is in a cohort, at every study at once: how many people and
 #' records it holds, and their age, sex, observation time and time in the
 #' cohort. Runs [CohortCharacteristics::summariseCharacteristics()] on each
-#' server and returns only the summary, never patient rows.
-#'
+#' server and returns only the summary.
 #' @param cdm Character, name of the cdm object **on the servers**, made by
 #'   `ds.cdmFromCon`.
-#' @param cohort A cohort table. Here: character, the name of a cohort table
+#' @param cohort A cohort table. The name of a cohort table
 #'   **in the server cdm**, e.g. `"population"` made by
 #'   `ds.demographicsCohort`
-#' @param cohortId A cohort definition id to restrict by. If `NULL`, all
-#'   cohorts will be included. Several ids are first created on the servers
-#'   (dsBase's `ds.make`) and passed by name; ids missing from the cohort stop
-#'   with an error that holds no values.
-#' @param counts `TRUE` or `FALSE`. If `TRUE`, record and person counts will be
-#'   produced (`Number records`, `Number subjects`)
+#' @param cohortId definition id to restrict by. If NULL, all cohorts will be included.
+#' @param counts `TRUE` or `FALSE`. If `TRUE`, record and person counts will be produced
 #' @param demographics `TRUE` or `FALSE`. If `TRUE`, patient demographics
 #'   (cohort start date, cohort end date, age, sex, prior observation, and
 #'   future observation) will be summarised, plus days in cohort and days to
 #'   next record.
 #' @param estimates Named list to change the default estimates, by variable or
 #'   type, e.g. `list(numeric = c("median", "q25", "q75"))`; empty for the
-#'   defaults. Names must be valid R names.
+#'   defaults
 #' @param datasources DataSHIELD connections; `NULL` uses the default resourcer connection. It could be database or synthetic files duckdb.
-#' @return A named list with one `summarised_result` per server: one row per
-#'   cohort, variable and estimate, counts below each server's `nfilter.tab`
-#'   suppressed. Combine with [omopgenerics::bind()] and show with
-#'   [CohortCharacteristics::tableCharacteristics()].
+#' @return A named list with one `summarised_result`
 #' @examples
 #' \dontrun{
 #' require("DSI")
