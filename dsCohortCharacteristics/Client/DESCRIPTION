@@ -2,7 +2,7 @@ Package: dsCohortCharacteristicsClient
 Title: DataSHIELD Client Functions for 'CohortCharacteristics'
 Version: 0.0.1
 Authors@R: c(
-    person("Vishnu", "Chandrabalan", role = "aut"),
+    person("Vishnu V", "Chandrabalan", role = "aut", comment = c(ORCID = "0000-0002-2687-1096")),
     person("Ian", "Farr", role = "aut"),
     person("Artur", "Zinnurov", role = "aut")
   )

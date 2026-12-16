@@ -3,7 +3,7 @@ Title: DataSHIELD Server Functions for 'CohortCharacteristics'
 Version: 0.0.1
 Authors@R: c(
     person("dsDarwin", "contributors", role = c("aut", "cre"), email = "karectl@lthtr.nhs.uk"),
-    person("Vishnu", "Chandrabalan", role = "aut", email = "Vishnu.Chandrabalan@LTHTR.nhs.uk"),
+    person("Vishnu V", "Chandrabalan", role = "aut", comment = c(ORCID = "0000-0002-2687-1096"), email = "Vishnu.Chandrabalan@LTHTR.nhs.uk"),
     person("Ian", "Farr", role = "aut", email = "Ian.Farr@LTHTR.nhs.uk"),
     person("Artur", "Zinnurov", role = "aut", email = "artur.zinnurov@lthtr.nhs.uk")
   )
