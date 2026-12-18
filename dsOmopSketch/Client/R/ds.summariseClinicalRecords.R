@@ -1,30 +1,49 @@
 #' Summarise clinical tables on each server
 #'
-#' Client side of [OmopSketch::summariseClinicalRecords()].
-#' Empty tables are skipped on the server.
-#'
-#' @details Sends an **aggregate** request; each server suppresses counts below
-#'   its `nfilter.tab`. Vectors and `ageGroup` are made on the server first
-#'   ([dsDarwinHelpersClient::assignValue()]) and passed by name.
-#'   Server function called: \code{summariseClinicalRecordsDS}
-#'
+#' Describes the records in each study's clinical tables at once: how many
+#' records and people, records per person, the concepts used, missing data and
+#' quality checks. Runs [OmopSketch::summariseClinicalRecords()] on each server
+#' and returns only the summary; empty tables are skipped.
 #' @inheritParams ds.summariseObservationPeriod
-#' @param omopTableName Names of the OMOP tables to summarise.
-#' @param recordsPerPerson Estimates of records per person.
-#' @param conceptSummary,missingData,quality,sex `TRUE` or `FALSE`, as in
-#'   OmopSketch.
-#' @param ageGroup `NULL` or one age group, e.g.
-#'   `list(c(0, 17), old = c(18, Inf))`.
-#' @return A list with one `summarised_result` per server.
+#' @param omopTableName Character, names of the OMOP tables **in the server
+#'   cdm** to summarise, e.g. `c("condition_occurrence", "drug_exposure")`.
+#' @param recordsPerPerson Character, the estimates of records per person,
+#'   e.g. `c("median", "q25", "q75")`.
+#' @param conceptSummary `TRUE` or `FALSE`. If `TRUE`, summarise the domains,
+#'   type concepts, standard concepts and source vocabularies used.
+#' @param ageGroup One set of age bands to stratify by, e.g.
+#'   `list(child = c(0, 17), adult = c(18, Inf))`; `NULL` for none.
+#' @return A named list with one `summarised_result` per server; counts below
+#'   each server's disclosure threshold are suppressed.
 #' @examples
 #' \dontrun{
-#' # conns holds active study connections with cdm already assigned.
-#' ds.summariseClinicalRecords(
+#' require("DSI")
+#' require("DSOpal")
+#' require("dsCDMConnectorClient")
+#' require("dsOmopSketchClient")
+#'
+#' builder <- DSI::newDSLoginBuilder()
+#' builder$append(server = "study1", url = "http://localhost:8880",
+#'                user = "analyst", password = "password",
+#'                driver = "OpalDriver")
+#' builder$append(server = "study2", url = "https://opal2.example.org",
+#'                user = "analyst", password = "password",
+#'                driver = "OpalDriver")
+#' builder$append(server = "study3", url = "https://opal3.example.org",
+#'                user = "analyst", password = "password",
+#'                driver = "OpalDriver")
+#' connections <- DSI::datashield.login(builder$build())
+#'
+#' ds.cdmFromCon("dsdarwin.delphi", datasources = connections)
+#' records <- ds.summariseClinicalRecords(
 #'   "cdm",
 #'   omopTableName = c("condition_occurrence", "drug_exposure"),
 #'   recordsPerPerson = c("median", "q25", "q75"),
-#'   datasources = conns
+#'   datasources = connections
 #' )
+#' omopgenerics::bind(records)
+#'
+#' DSI::datashield.logout(connections)
 #' }
 #' @export
 ds.summariseClinicalRecords <- function(cdm = "cdm",
