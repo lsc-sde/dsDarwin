@@ -1,6 +1,0 @@
-template:
-  bootstrap: 5
-
-repo:
-  url:
-    source: https://github.com/lsc-sde/dsDarwin/blob/main/dsCohortCharacteristics/Client/

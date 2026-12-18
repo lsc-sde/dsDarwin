@@ -46,6 +46,7 @@ dsDarwin/
 ├── examples/              # runnable analyses: cdm-test.R; Heron-study/ (HERON CodeToRun through DataSHIELD, analyst side; undeveloped calls marked)
 ├── docs/                  # agent-setup.md, heron-analysis.md (HERON targets vs fedn, #12); (planned) wrapping guide, CONTRIBUTING.md
 ├── spec/                  # ADRs, constraints, iteration plans
+├── pkgdown/               # _pkgdown.yml shared by every Client site + build.R (adds each site's source link from its folder)
 ├── website/               # Zensical site source (zensical.toml): index.md + symlinks to spec/ and docs/; preview: uvx zensical serve
 └── .github/workflows/     # (planned) CI: R CMD check, Rock image build and push
 ```
@@ -72,6 +73,7 @@ Rscript -e 'devtools::document("dsCohortConstructor/Server")'   # roxygen -> NAM
 Rscript -e 'devtools::test("dsCohortConstructor/Server")'       # testthat
 Rscript -e 'devtools::check("dsCohortConstructor/Server")'      # R CMD check
 Rscript -e 'devtools::install("dsCohortConstructor/Server")'
+Rscript pkgdown/build.R dsCDMConnector/Client                  # pkgdown site (Clients only); no argument builds every Client
 ```
 
 ## Reference docs
