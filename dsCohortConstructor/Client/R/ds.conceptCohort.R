@@ -1,36 +1,42 @@
 #' Create a concept-based cohort on each server
 #'
-#' Client side of [CohortConstructor::conceptCohort()]. Sends
-#' `conceptCohortDS(cdm, conceptName, conceptId, name)` (package
-#' dsCohortConstructor) as an **assign** request: each server builds the cohort
-#' from its own data and stores the updated cdm back under `cdm`, with the
-#' cohort as `cdm$<name>`. Nothing comes back to the analyst.
-#'
-#' Opal only accepts simple argument values, so for now `conceptSet` holds one
-#' codelist with one concept id. For now
-#'
-#' @param cdm Name of the cdm object on the servers (made by `cdmFromConDS()`).
-#' @param conceptSet A named list with one concept id, e.g.
-#'   `list(gi_bleed = 192671)`. The name becomes the `cohort_name`.
-#' @param name Name of the new cohort table in the cdm, snake_case.
-#' @param datasources DataSHIELD connections; `NULL` uses the default ones.
-#' @return `NULL`, invisibly.
+#' Builds a cohort of everyone with a record of one OMOP concept, at every
+#' study at once. Runs [CohortConstructor::conceptCohort()] on each server and
+#' adds the cohort to the server `cdm`; patient records stay there and nothing
+#' comes back.
+#' @param cdm Character, name of the cdm object **on the servers**, made by
+#'   `ds.cdmFromCon`.
+#' @param conceptSet Named list with one concept id, e.g.
+#'   `list(gi_bleed = 192671)`; the name becomes the `cohort_name`.
+#' @param name Character, name for the new cohort table **in the server cdm**,
+#'   in snake_case.
+#' @param datasources DataSHIELD connections; `NULL` uses the connections open
+#'   in the session.
+#' @return `NULL`, invisibly. Each server keeps the cohort as `cdm$<name>`.
 #' @examples
 #' \dontrun{
+#' require("DSI")
+#' require("DSOpal")
+#' require("dsCDMConnectorClient")
+#' require("dsCohortConstructorClient")
+#'
 #' builder <- DSI::newDSLoginBuilder()
-#' builder$append(
-#'   server = "study1", url = "https://opal1.example.org",
-#'   user = "analyst", password = "...", driver = "OpalDriver"
-#' )
-#' builder$append(
-#'   server = "study2", url = "https://opal2.example.org",
-#'   user = "analyst", password = "...", driver = "OpalDriver"
-#' )
-#' conns <- DSI::datashield.login(builder$build())
-#' DSI::datashield.assign.expr(conns, "cdm", quote(cdmFromConDS()))
-#' ds.conceptCohort("cdm", list(gi_bleed = 192671), "gibleed", datasources = conns)
-#' DSI::datashield.aggregate(conns, quote(classDS("cdm$gibleed"))) # "cohort_table" (dsBase)
-#' DSI::datashield.logout(conns)
+#' builder$append(server = "study1", url = "http://localhost:8880",
+#'                user = "analyst", password = "password",
+#'                driver = "OpalDriver")
+#' builder$append(server = "study2", url = "https://opal2.example.org",
+#'                user = "analyst", password = "password",
+#'                driver = "OpalDriver")
+#' builder$append(server = "study3", url = "https://opal3.example.org",
+#'                user = "analyst", password = "password",
+#'                driver = "OpalDriver")
+#' connections <- DSI::datashield.login(builder$build())
+#'
+#' ds.cdmFromCon("dsdarwin.delphi", datasources = connections)
+#' ds.conceptCohort("cdm", list(gi_bleed = 192671), "gibleed",
+#'                  datasources = connections)
+#'
+#' DSI::datashield.logout(connections)
 #' }
 #' @export
 ds.conceptCohort <- function(cdm = "cdm", conceptSet, name, datasources = NULL) {

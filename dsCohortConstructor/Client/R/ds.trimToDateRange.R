@@ -1,30 +1,52 @@
 #' Trim a cohort to a date range on each server
 #'
-#' Client side of [CohortConstructor::trimToDateRange()]: each server trims the
-#' cohort in its own `cdm$<cohort>`, moving start and end dates into
-#' `dateRange` and dropping records outside it.
-#'
-#' @details Sends an **assign** request; the updated cdm is stored back under
-#'   `cdm`. Dates cross Opal as `"YYYY-MM-DD"` strings, because a `Date`
-#'   object is not accepted by Opal's call parser.
-#'   Server function called: \code{trimToDateRangeDS}
-#'
-#' @param cdm Name of the cdm object on the servers (made by `cdmFromConDS()`).
-#' @param cohort Name of the cohort table in the server cdm.
-#' @param dateRange Two dates (`Date` or `"YYYY-MM-DD"`), `NA` for an open end.
-#' @param cohortId `NULL` (every cohort in the table) or one
-#'   `cohort_definition_id`.
-#' @param datasources DataSHIELD connections; `NULL` uses the default ones.
-#' @return `NULL`, invisibly. Nothing comes back from the servers.
+#' Keeps only the cohort time inside a date range, at every study at once:
+#' entries are cut to fit and those wholly outside it are dropped. Runs
+#' [CohortConstructor::trimToDateRange()] on each server; patient records stay
+#' there and nothing comes back.
+#' @param cdm Character, name of the cdm object **on the servers**, made by
+#'   `ds.cdmFromCon`.
+#' @param cohort Character, name of the cohort table **in the server cdm**,
+#'   e.g. `"population"` made by `ds.demographicsCohort`.
+#' @param dateRange Two dates, as `Date` or `"YYYY-MM-DD"`; `NA` leaves that
+#'   end open.
+#' @param cohortId The `cohort_definition_id`s to trim; `NULL` trims every
+#'   cohort in the table.
+#' @param datasources DataSHIELD connections; `NULL` uses the connections open
+#'   in the session.
+#' @return `NULL`, invisibly. Each server keeps the trimmed cohort in
+#'   `cdm$<cohort>`.
 #' @examples
 #' \dontrun{
-#' # conns holds active study connections with cdm$population already built.
+#' require("DSI")
+#' require("DSOpal")
+#' require("dsCDMConnectorClient")
+#' require("dsCohortConstructorClient")
+#'
+#' builder <- DSI::newDSLoginBuilder()
+#' builder$append(server = "study1", url = "http://localhost:8880",
+#'                user = "analyst", password = "password",
+#'                driver = "OpalDriver")
+#' builder$append(server = "study2", url = "https://opal2.example.org",
+#'                user = "analyst", password = "password",
+#'                driver = "OpalDriver")
+#' builder$append(server = "study3", url = "https://opal3.example.org",
+#'                user = "analyst", password = "password",
+#'                driver = "OpalDriver")
+#' connections <- DSI::datashield.login(builder$build())
+#'
+#' ds.cdmFromCon("dsdarwin.delphi", datasources = connections)
+#' ds.demographicsCohort("cdm", "population", ageRange = c(18, 150),
+#'                       datasources = connections)
+#'
+#' # from 2012 onwards, no end date
 #' ds.trimToDateRange(
-#'   "cdm",
-#'   cohort = "population",
+#'   "cdm", "population",
 #'   dateRange = as.Date(c("2012-01-01", NA)),
-#'   datasources = conns
+#'   datasources = connections
 #' )
+#'
+#' DSI::datashield.logout(connections)
 #' }
 #' @export
 ds.trimToDateRange <- function(cdm = "cdm",
