@@ -1,13 +1,18 @@
 Package: dsCohortCharacteristicsClient
 Title: DataSHIELD Client Functions for 'CohortCharacteristics'
 Version: 0.0.1
-Authors@R: person("dsDarwin", "contributors", role = c("aut", "cre"), email = "karectl@lthtr.nhs.uk")
-Description: Client-side DataSHIELD functions that wrap 'CohortCharacteristics'
-    from DARWIN EU. Each one sends a call to the matching server function in
-    'dsCohortCharacteristics' and returns the disclosure-checked summarised
-    result of every server.
-License: Apache License (>= 2)
+Authors@R: c(
+    person("Vishnu V", "Chandrabalan", role = "aut", comment = c(ORCID = "0000-0002-2687-1096")),
+    person("Ian", "Farr", role = "aut"),
+    person("Artur", "Zinnurov", role = "aut")
+  )
+Description: DataSHIELD client functions for the DARWIN EU package
+    'CohortCharacteristics' <https://darwin-eu.github.io/CohortCharacteristics/>.
+    Each function calls its pair in the server package 'dsCohortCharacteristics'.
+License: Apache License 2.0
 Encoding: UTF-8
+URL: https://github.com/lsc-sde/dsDarwin
+BugReports: https://github.com/lsc-sde/dsDarwin/issues
 Roxygen: list(markdown = TRUE)
 Imports:
     dsDarwinHelpersClient

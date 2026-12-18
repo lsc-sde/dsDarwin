@@ -42,16 +42,16 @@ The data never passes through Opal: Opal only knows where it is (the resource) a
 
 ## Decisions
 
-| Topic | Decision | Source |
-|---|---|---|
-| Install method | obiba docs "standalone" docker compose | user |
-| Containers | `opal`, `rock` only | user |
-| Dev loop | Tiltfile wrapping the compose file (`docker_compose`) | user |
-| Rock image | `datashield/rock-base` instead of the docs' `obiba/rock`: ships dsBase | Claude's call |
-| Image tags | pinned: `obiba/opal:6.1.3`, `datashield/rock-base:6.3.5-R4.6.1` | Claude's call |
-| Port | `8880:8080`, as in the docs | Claude's call |
-| Password | obiba docs default `password`, dev only, said so in the compose header | Claude's call |
-| Volumes | `opal-home:/srv`, `rock-home:/srv` | obiba docs |
+| Topic          | Decision                                                               | Source     |
+| -------------- | ---------------------------------------------------------------------- | ---------- |
+| Install method | obiba docs "standalone" docker compose                                 | user       |
+| Containers     | `opal`, `rock` only                                                    | user       |
+| Dev loop       | Tiltfile wrapping the compose file (`docker_compose`)                  | user       |
+| Rock image     | `datashield/rock-base` instead of the docs' `obiba/rock`: ships dsBase |            |
+| Image tags     | pinned: `obiba/opal:6.1.3`, `datashield/rock-base:6.3.5-R4.6.1`        |            |
+| Port           | `8880:8080`, as in the docs                                            |            |
+| Password       | obiba docs default `password`, dev only, said so in the compose header |            |
+| Volumes        | `opal-home:/srv`, `rock-home:/srv`                                     | obiba docs |
 
 ## Files
 

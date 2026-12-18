@@ -1,29 +1,50 @@
 #' Summarise trends over time on each server
 #'
-#' Client side of [OmopSketch::summariseTrend()].
-#'
-#' @details Sends an **aggregate** request; each server suppresses counts below
-#'   its `nfilter.tab`. Vectors and `ageGroup` are made on the server first
-#'   ([dsDarwinHelpersClient::assignValue()]) and passed by name.
-#'   Server function called: \code{summariseTrendDS}
-#'
+#' Counts records, people, person-days, age or sex over time in each study's
+#' OMOP tables at once, using only data inside observation periods. Runs
+#' [OmopSketch::summariseTrend()] on each server and returns only the summary.
 #' @inheritParams ds.summariseObservationPeriod
-#' @param event,episode `NULL` or names of OMOP tables.
-#' @param output What to count, e.g. `c("record", "person-days")`.
+#' @param event Character, names of OMOP tables **in the server cdm** counted
+#'   by start date, e.g. `"drug_exposure"`; `NULL` for none.
+#' @param episode Character, names of OMOP tables **in the server cdm** counted
+#'   over start to end date, e.g. `"observation_period"`; `NULL` for none.
+#' @param output Character, what to count: `"record"`, `"person"`,
+#'   `"person-days"`, `"age"` or `"sex"`.
 #' @param interval `"overall"`, `"years"`, `"quarters"` or `"months"`.
-#' @param ageGroup `NULL` or an age group, e.g.
-#'   `list(c(0, 17), old = c(18, Inf))`.
-#' @param sex,inObservation `TRUE` or `FALSE`, as in OmopSketch.
-#' @return A list with one `summarised_result` per server.
+#' @param inObservation `TRUE` or `FALSE`. If `TRUE`, stratify by whether each
+#'   record falls inside an observation period.
+#' @return A named list with one `summarised_result` per server; counts below
+#'   each server's disclosure threshold are suppressed.
 #' @examples
 #' \dontrun{
-#' # conns holds active study connections with cdm already assigned.
-#' ds.summariseTrend(
+#' require("DSI")
+#' require("DSOpal")
+#' require("dsCDMConnectorClient")
+#' require("dsOmopSketchClient")
+#'
+#' builder <- DSI::newDSLoginBuilder()
+#' builder$append(server = "study1", url = "http://localhost:8880",
+#'                user = "analyst", password = "password",
+#'                driver = "OpalDriver")
+#' builder$append(server = "study2", url = "https://opal2.example.org",
+#'                user = "analyst", password = "password",
+#'                driver = "OpalDriver")
+#' builder$append(server = "study3", url = "https://opal3.example.org",
+#'                user = "analyst", password = "password",
+#'                driver = "OpalDriver")
+#' connections <- DSI::datashield.login(builder$build())
+#'
+#' ds.cdmFromCon("dsdarwin.delphi", datasources = connections)
+#' trend <- ds.summariseTrend(
 #'   "cdm",
 #'   event = c("drug_exposure", "measurement"),
+#'   output = c("record", "person"),
 #'   interval = "years",
-#'   datasources = conns
+#'   datasources = connections
 #' )
+#' omopgenerics::bind(trend)
+#'
+#' DSI::datashield.logout(connections)
 #' }
 #' @export
 ds.summariseTrend <- function(cdm = "cdm",

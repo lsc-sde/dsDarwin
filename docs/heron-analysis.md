@@ -4,6 +4,8 @@ What the [HERON-UK Characterisation](https://github.com/heron-uk/HERON-UK-Charac
 results dsDarwin has to reproduce, what our [fedn-ds-sandbox](https://github.com/lsc-sde/fedn-ds-sandbox) already wraps,
 and what dsDarwin still has to decide. Issue #12; design: [iteration 4](../spec/iteration-plans/iteration-4-heron-analysis-design.md).
 
+Status as of 2026-12-11: ✅ solved, 🟡 partly solved, ❌ open.
+
 ## Baseline
 
 HERON (`CharacterisationCode/`, commit `443059d`) runs natively on Delphi-100k (OMOP CDM 5.4, 99,523 persons) with the
@@ -26,6 +28,10 @@ the same threshold. Reference values: Delphi-100k, all dates.
 ### Tier 1
 
 The rows HERON's report (`Report/Report.qmd`) uses, from each `summarised_result` (`strata_level` is `overall` throughout).
+
+✅ All six match through dsDarwin on Delphi-100k: steps 1, 2, 6, 7, 8 in
+[iteration 12](../spec/iteration-plans/iteration-12-omop-sketch-plan.md#comparison-with-native-heron), step 5 in
+[iteration 15](../spec/iteration-plans/iteration-15-cohort-characteristics-design.md#comparison-with-native-heron).
 
 #### summarise_omop_snapshot
 ```
@@ -124,6 +130,10 @@ Missing data (`Column name`, `na_percentage`): no missing values in any required
 
 IMD is all zero on Delphi: it needs a CDM that has IMD to test.
 
+- 🟡 Rebuilt observation period: `ds.buildObservationPeriod` runs on Opal
+  ([iteration 16](../spec/iteration-plans/iteration-16-omop-constructor-design.md)), not yet compared with the numbers below.
+- ❌ IMD: `summariseImdRecords` is not wrapped (step 10).
+
 #### summarise_observation_period (rebuilt, OmopConstructor)
 ```
  name_observation_period    variable_name estimate_name estimate_value
@@ -170,25 +180,25 @@ Not in the table: packages the DARWIN functions call internally (PatientProfiles
 CohortConstructor under OmopSketch). They are never wrapped: they run only inside server functions and come in as
 dependencies, installed in the Rock image at HERON's pinned versions.
 
-| HERON call | Package | In fedn | dsDarwin | Note |
-|---|---|---|---|---|
-| `cdmFromCon` | CDMConnector | inside `getProjectCDM` | **done differently** | dsDarwin's `cdmFromConDS`: CDM from an Opal DuckDB resource, opened read-only, writable scratch DuckDB per session |
-| `demographicsCohort` | CohortConstructor | `demographicsCohortDS` | **adapt** | broken: the client always sends `dsAssignSymbol` (`wrapperHelpers.R:102`), the server function has no such argument (`cohortConstructorDS.R:88`) |
-| `trimToDateRange` | CohortConstructor | – | **new** | `requireInDateRangeDS` is a different function (drops records instead of trimming) |
-| `summariseCharacteristics` | CohortCharacteristics | `summariseCharacteristicsDS` | **adapt** | threshold comes from the client (see below) |
-| `summariseOmopSnapshot` | OmopSketch | – | **new** | |
-| `summarisePerson` | OmopSketch | – | **new** | |
-| `summariseClinicalRecords` | OmopSketch | – | **new** | `conceptSummary` returns per-concept counts: check suppression |
-| `summariseObservationPeriod` | OmopSketch | – | **new** | |
-| `summariseTrend` | OmopSketch | – | **new** | yearly counts: many small cells |
-| `buildObservationPeriod` | OmopConstructor | – | **new** | assign: replaces `observation_period` in the session's cdm |
-| IMD summary (study code) | dplyr | – | **new** | must run server-side; returns a `summarised_result`; concept ID (`35812882` in HERON) passed as an argument, not hardcoded |
-| `newCohortTable`, `settings`, `newSummarisedResult`, `bind` | omopgenerics | used internally | **internal** | server-side plumbing, not wrapped |
-| `isTableEmpty`, `listSourceTables`, `dropSourceTable` | omopgenerics | – | **internal** | |
-| `createLogFile`, `logMessage`, `exportSummarisedResult` | omopgenerics | – | **client side** | the client logs, binds and exports what aggregates return |
-| `addSexQuery` | PatientProfiles | `addSexDS` (wraps `addSex`) | **not needed** | unreached with HERON's settings |
+| HERON call | Package | In fedn | dsDarwin | Done | Note |
+|---|---|---|---|:-:|---|
+| `cdmFromCon` | CDMConnector | inside `getProjectCDM` | **done differently** | ✅ [iteration 14](../spec/iteration-plans/iteration-14-cdm-connector-design.md) | dsDarwin's `cdmFromConDS`: CDM from an Opal DuckDB resource, opened read-only, writable scratch DuckDB per session |
+| `demographicsCohort` | CohortConstructor | `demographicsCohortDS` | **adapt** | ✅ [iteration 7](../spec/iteration-plans/iteration-7-demographics-cohort-plan.md) | broken: the client always sends `dsAssignSymbol` (`wrapperHelpers.R:102`), the server function has no such argument (`cohortConstructorDS.R:88`) |
+| `trimToDateRange` | CohortConstructor | – | **new** | ✅ [iteration 11](../spec/iteration-plans/iteration-11-trim-to-date-range-plan.md) | `requireInDateRangeDS` is a different function (drops records instead of trimming) |
+| `summariseCharacteristics` | CohortCharacteristics | `summariseCharacteristicsDS` | **adapt** | ✅ [iteration 15](../spec/iteration-plans/iteration-15-cohort-characteristics-design.md) | threshold comes from the client (see below) |
+| `summariseOmopSnapshot` | OmopSketch | – | **new** | ✅ [iteration 12](../spec/iteration-plans/iteration-12-omop-sketch-plan.md) | |
+| `summarisePerson` | OmopSketch | – | **new** | ✅ [iteration 12](../spec/iteration-plans/iteration-12-omop-sketch-plan.md) | |
+| `summariseClinicalRecords` | OmopSketch | – | **new** | ✅ [iteration 12](../spec/iteration-plans/iteration-12-omop-sketch-plan.md) | `conceptSummary` returns per-concept counts: check suppression |
+| `summariseObservationPeriod` | OmopSketch | – | **new** | ✅ [iteration 12](../spec/iteration-plans/iteration-12-omop-sketch-plan.md) | |
+| `summariseTrend` | OmopSketch | – | **new** | ✅ [iteration 12](../spec/iteration-plans/iteration-12-omop-sketch-plan.md) | yearly counts: many small cells |
+| `buildObservationPeriod` | OmopConstructor | – | **new** | ✅ [iteration 16](../spec/iteration-plans/iteration-16-omop-constructor-design.md) | assign: replaces `observation_period` in the session's cdm |
+| IMD summary (study code) | dplyr | – | **new** | ❌ step 10 | must run server-side; returns a `summarised_result`; concept ID (`35812882` in HERON) passed as an argument, not hardcoded |
+| `newCohortTable`, `settings`, `newSummarisedResult`, `bind` | omopgenerics | used internally | **internal** | – | server-side plumbing, not wrapped |
+| `isTableEmpty`, `listSourceTables`, `dropSourceTable` | omopgenerics | – | **internal** | – | |
+| `createLogFile`, `logMessage`, `exportSummarisedResult` | omopgenerics | – | **client side** | ✅ [iteration 9](../spec/iteration-plans/iteration-9-heron-study-plan.md) | the client logs, binds and exports what aggregates return |
+| `addSexQuery` | PatientProfiles | `addSexDS` (wraps `addSex`) | **not needed** | – | unreached with HERON's settings |
 
-Of HERON's own calls, 2 exist in fedn, both need fixes; 9 are new. fedn functions HERON does not use: `conceptCohort`,
+Of HERON's own calls, 2 exist in fedn, both need fixes; 9 are new. All are wrapped in dsDarwin except the IMD summary (step 10). fedn functions HERON does not use: `conceptCohort`,
 `measurementCohort`, `requireDemographics`, `requireInDateRange`, the other four CohortCharacteristics summaries, all of
 IncidencePrevalence, PhenotypeR, and PatientProfiles except `addSex`.
 
@@ -217,33 +227,54 @@ IncidencePrevalence, PhenotypeR, and PatientProfiles except `addSex`.
 already gives each session a writable in-memory schema with the CDM attached read-only (iteration 3), so these stay in
 the session. Open: `buildObservationPeriod()` replaces `cdm$observation_period`; the original must stay available
 for the next definition and for Tier 1.
+✅ Solved in [iteration 16](../spec/iteration-plans/iteration-16-omop-constructor-design.md): `ds.buildObservationPeriod(newobj = "cdm_op")`
+writes the rebuilt table into the session, and `cdm` keeps the original. Limit: one rebuilt table per session, so each
+build is summarised before the next.
 
 **Disclosure control.** HERON suppresses once, at export, with `minCellCount = 5`. In dsDarwin every aggregate has to
 suppress before it returns, with a threshold the server sets
 ([disclosure-control.md](../spec/constraints/disclosure-control.md)). Which rule applies, omopgenerics `minCellCount`
-or DataSHIELD `nfilter.tab`, is #16; dsBase's default `nfilter.tab` is 3, HERON uses 5. Points to cover:
+or DataSHIELD `nfilter.tab`, is #16; dsBase's default `nfilter.tab` is 3, HERON uses 5.
+🟡 The threshold is solved: the server admin sets it ([ADR-0005](../spec/adr/0005-disclosure-control-set-by-admin.md),
+[iteration 13](../spec/iteration-plans/iteration-13-admin-disclosure-settings-plan.md)), and every aggregate suppresses at `nfilter.tab`.
+The rule for extremes is still #16. Points to cover:
 - `summariseTrend` and `summariseClinicalRecords(conceptSummary = TRUE)` produce many small cells; check that
   `suppress()` also hides the percentage linked to a suppressed count.
+  ✅ Checked on Delphi: all 157 linked percentages are suppressed. Differencing two calls stays open
+  ([iteration 12](../spec/iteration-plans/iteration-12-omop-sketch-plan.md#disclosure-edge-cases-for-16-not-fixed-here), edge cases 3 and 7).
 - Quantiles, min/max and density estimates (`density_x`, `density_y`) describe individuals at the edges: check
   whether `suppress()` covers them or they need their own rule.
+  ❌ `suppress()` does not cover them; they still leave the server (#16, iteration 12 edge case 1).
 - The IMD step `collect()`s row-level observations: it must run inside a server function and return only the summary.
+  ❌ Not wrapped yet (step 10).
 - Error messages must not carry data values.
+  ❌ Errors reach the analyst in full; no error wrapping yet (iteration 12 edge case 5).
 
 **Arguments through Opal.** HERON passes `dateRange` (dates), `collapseDays`/`persistenceDays` (numbers, `Inf`), table
 name vectors, `ageGroup` lists. Opal runs `c()` and `list()` in **assign** calls only (dsBase registers them as assign
 methods), and `Inf` is a base constant, so an assign takes all of these as they are. An **aggregate** gets a vector of
 several values or a list by assigning it first and passing its name (`dsBaseClient::ds.make()` through
 `assignValue()`, e.g. `omopTableName`, `ageGroup`); one value goes inline. Tested on the local Opal, 2026-12-01/02.
+✅ Solved.
 
 **Wrap granularity.** One aggregate per DARWIN `summarise*` function (conventions, ADR-0002) keeps functions small and
 reusable, but HERON becomes ~20 round trips. A single HERON-level aggregate would be one call but study-specific.
+🟡 Built as one aggregate per function ([iteration 12](../spec/iteration-plans/iteration-12-omop-sketch-plan.md),
+[iteration 15](../spec/iteration-plans/iteration-15-cohort-characteristics-design.md)); the full study run takes 37 s. Not recorded as a
+decision: still an ADR candidate in [iteration 9](../spec/iteration-plans/iteration-9-heron-study-plan.md#adr-candidates).
 
 **Packages.** By the naming conventions HERON needs four server/client pairs: dsCohortConstructor,
 dsCohortCharacteristics, dsOmopSketch, dsOmopConstructor; all of them and PatientProfiles installed in the Rock image
 at the pinned versions.
+✅ All four pairs exist and are installed in the Rock image (`deploy/Dockerfile`). The image pins newer versions than
+HERON (e.g. OmopSketch 1.1.1, not 1.0.0.900), which explains the few rows that differ from HERON's own results.
 
 **Comparing results.** Suppress the native result with the same threshold, join on all result keys including
 settings, compare numbers within a tolerance, and report rows only one side has.
+🟡 Tier 1 is compared row for row ([iteration 12](../spec/iteration-plans/iteration-12-omop-sketch-plan.md#comparison-with-native-heron),
+[iteration 15](../spec/iteration-plans/iteration-15-cohort-characteristics-design.md#comparison-with-native-heron)), by hand in each
+iteration; there is no reusable comparison script, and Tier 2 is not compared yet.
 
 **Test data.** Delphi has no data after 2011 and no IMD: tests use `dateRange = c(NA, NA)`, and Tier 2 IMD needs
 another CDM.
+🟡 `dateRange = c(NA, NA)` is in use; ❌ no CDM with IMD yet.

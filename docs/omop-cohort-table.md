@@ -49,7 +49,7 @@ It builds cohorts with `ds.demographicsCohort()`, `ds.renameCohort()` and `ds.co
 
 Rule: anything with a `subject_id` or a person's own dates is row-level and stays on the server (**assign**).
 Anything with one row per cohort or per step is a summary and can come back (**aggregate**), after suppressing small counts.
-Pairs follow the [client-server-pair skill](../.agents/skills/client-server-pair/SKILL.md) and [ADR-0002](../spec/adr/0002-package-and-function-naming.md).
+Pairs follow the [client-server-pair skill](https://github.com/lsc-sde/dsDarwin/blob/main/.agents/skills/client-server-pair/SKILL.MD) and [ADR-0002](../spec/adr/0002-package-and-function-naming.md).
 
 | Call | Row-level? | dsDarwin pair |
 |---|---|---|

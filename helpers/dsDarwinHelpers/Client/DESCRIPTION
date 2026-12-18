@@ -5,7 +5,7 @@ Authors@R: person("dsDarwin", "contributors", role = c("aut", "cre"), email = "n
 Description: Client-side helpers shared by the dsDarwin client packages: build
     a DataSHIELD call that Opal accepts and send it as an assign or aggregate
     request to every connected server.
-License: Apache License (>= 2)
+License: Apache License 2.0
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Imports:
