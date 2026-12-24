@@ -1,4 +1,4 @@
-# Local Opal stack: obiba standalone docker compose (opal, rock) + MLflow overlay for DataSHIELD traces.
+# Local Opal stack: obiba standalone docker compose (opal, ruck) + MLflow overlay for DataSHIELD traces.
 # Opal UI/API: http://localhost:8880   MLflow UI: http://localhost:5050 (Experiments > Default > Traces)
 # cd deploy && tilt up
 
@@ -10,15 +10,15 @@ dc_resource('opal', links=['http://localhost:8880'])
 dc_resource('mlflow', links=['http://localhost:5050'])
 
 # -----------------------------------------------------------
-# 2. Delphi-100k loader, then Rock
+# 2. Delphi-100k loader, then Ruck
 # -----------------------------------------------------------
 # Tilt treats a compose service as ready once its container starts and ignores
-# depends_on, so wait for the one-off loader to exit 0 before starting Rock.
+# depends_on, so wait for the one-off loader to exit 0 before starting Ruck.
 local_resource('delphi-setup-done',
                cmd='test "$(docker wait dsdarwin-delphi-setup-1)" = 0',
                cmd_bat="(for /f %i in ('docker wait dsdarwin-delphi-setup-1') do @exit %i) & exit 1",
                resource_deps=['delphi-setup'])
-dc_resource('rock', resource_deps=['delphi-setup-done'])
+dc_resource('ruck', resource_deps=['delphi-setup-done'])
 
 # -----------------------------------------------------------
 # 3. Opal setup: packages, analyst user, CDM resource
@@ -28,4 +28,4 @@ local_resource('setup-opal',
                cmd_bat='Rscript deploy\\scripts\\setup-opal.R',
                dir='..',
                deps=['scripts/setup-opal.R'],
-               resource_deps=['opal', 'rock'])
+               resource_deps=['opal', 'ruck'])
