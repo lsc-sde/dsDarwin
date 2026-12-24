@@ -1,5 +1,5 @@
 # DSLite server running the real dsCDMConnector on a GiBleed DuckDB resource.
-# resourcer registers its connectors when attached, as on Rock.
+# resourcer registers its connectors when attached, as on Ruck.
 suppressPackageStartupMessages(library(resourcer))
 cdmPath <- gibleedDuckdbFile(teardown_env())
 dslite.server <- DSLite::newDSLiteServer(

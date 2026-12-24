@@ -1,4 +1,4 @@
-# Client half of every dsDarwin wrapper: ds.foo() -> make*Wrapper("fooDS") -> DSI -> Opal -> fooDS() on Rock.
+# Client half of every dsDarwin wrapper: ds.foo() -> make*Wrapper("fooDS") -> DSI -> Opal -> fooDS() on Ruck.
 #' Mark a value as a server-side object name
 #'
 #' Sent unquoted, so the server evaluates it (e.g. `cdm`, `cdm$gibleed`).

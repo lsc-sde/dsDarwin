@@ -1,35 +1,45 @@
-#' Build the OMOP CDM reference on each server
+#' Create the OMOP CDM reference on each server
 #'
-#' Client side of [CDMConnector::cdmFromCon()]: each server opens the OMOP CDM
-#' behind an Opal resource and keeps the `cdm_reference` in the session. Every
-#' other dsDarwin call takes this object's name as its `cdm` argument.
-#'
-#' @details Assigns the resource on each server as `<newobj>_resource`
-#'   ([DSI::datashield.assign.resource()]), then sends an **assign** request
-#'   that turns it into the `cdm`. The analyst names only the resource: its
-#'   database, and who may use it, are set by each server's Opal admin.
-#'   Nothing comes back.
-#'   Server function called: \code{cdmFromConDS}
-#'
-#' @param resource Fully qualified Opal resource name, `"<project>.<resource>"`
-#'   (e.g. `"dsdarwin.delphi"`); a named list gives one per server.
-#' @param newobj Name for the cdm object on the servers.
-#' @param datasources DataSHIELD connections; `NULL` uses the default ones.
-#' @return `NULL`, invisibly
+#' Opens the OMOP CDM database at every study at once and keeps it in each
+#' server session as the `cdm`, the object every other dsDarwin function works
+#' on. Runs [CDMConnector::cdmFromCon()] on each server; patient records stay
+#' there and nothing comes back.
+#' @param resource Character, name of the Opal resource **on the servers** that
+#'   points to the CDM database, as `"<project>.<resource>"`, e.g.
+#'   `"dsdarwin.delphi"`. A named list gives one name per server.
+#' @param newobj Character, name for the cdm object **on the servers**; pass it
+#'   as `cdm` to the other functions.
+#' @param datasources DataSHIELD connections; `NULL` uses the connections open
+#'   in the session.
+#' @return `NULL`, invisibly. Each server keeps the cdm as `newobj` and the
+#'   resource as `<newobj>_resource`.
 #' @examples
 #' \dontrun{
+#' require("DSI")
+#' require("DSOpal")
+#' require("dsCDMConnectorClient")
+#'
 #' builder <- DSI::newDSLoginBuilder()
 #' builder$append(server = "study1", url = "http://localhost:8880",
-#'                user = "analyst", password = "password", driver = "OpalDriver")
-#' builder$append(server = "study2", url = "https://opal.example.org",
-#'                user = "analyst", password = "password", driver = "OpalDriver")
-#' conns <- DSI::datashield.login(builder$build())
+#'                user = "analyst", password = "password",
+#'                driver = "OpalDriver")
+#' builder$append(server = "study2", url = "https://opal2.example.org",
+#'                user = "analyst", password = "password",
+#'                driver = "OpalDriver")
+#' builder$append(server = "study3", url = "https://opal3.example.org",
+#'                user = "analyst", password = "password",
+#'                driver = "OpalDriver")
+#' connections <- DSI::datashield.login(builder$build())
 #'
-#' ds.cdmFromCon("dsdarwin.delphi", datasources = conns)
-#' ds.cdmFromCon(list(study1 = "dsdarwin.delphi", study2 = "omop.cdm"),
-#'               newobj = "cdm", datasources = conns)
+#' ds.cdmFromCon("dsdarwin.delphi", datasources = connections)
 #'
-#' DSI::datashield.logout(conns)
+#' # a different resource name on each server
+#' ds.cdmFromCon(
+#'   list(study1 = "dsdarwin.delphi", study2 = "omop.cdm", study3 = "omop.cdm"),
+#'   newobj = "cdm", datasources = connections
+#' )
+#'
+#' DSI::datashield.logout(connections)
 #' }
 #' @export
 ds.cdmFromCon <- function(resource, newobj = "cdm", datasources = NULL) {

@@ -1,4 +1,4 @@
-# GiBleed copied into a DuckDB file, as the admin's CDM file on Rock.
+# GiBleed copied into a DuckDB file, as the admin's CDM file on Ruck.
 gibleedDuckdbFile <- function(env = parent.frame()) {
   path <- tempfile(fileext = ".duckdb")
   cdm <- suppressMessages(omock::mockCdmFromDataset("GiBleed", source = "duckdb"))

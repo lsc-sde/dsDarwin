@@ -1,4 +1,4 @@
-# Iteration 14: `dsCohortCharacteristics` pair for HERON (step 5)
+# Iteration 15: `dsCohortCharacteristics` pair for HERON (step 5)
 
 Date: 2026-12-01. Builds on [iteration 12](iteration-12-omop-sketch-plan.md) (aggregate pattern, disclosure edge
 cases) and the `ageGroup` work of 2026-12-01 (`assignAgeGroup()` via `dsBaseClient::ds.make()`).
@@ -25,19 +25,19 @@ the population characteristics HERON reports (counts, age, sex, prior observatio
 
 - New pair `dsCohortCharacteristics/` (Server package `dsCohortCharacteristics`, Client `dsCohortCharacteristicsClient`).
 - Shared client helper `assignList(x, newobj, datasources)`: assigns a list on the servers with `ds.make` and returns
-  `AsSymbol(newobj)`. `assignAgeGroup()` becomes a call to it; `estimates` uses it too.
+`AsSymbol(newobj)`. `assignAgeGroup()` becomes a call to it; `estimates` uses it too.
 - Step 5 runs in `examples/Heron-study/` and matches native HERON on Delphi-100k (reference: `summarise_characteristics`
-  in [docs/heron-analysis.md](../../docs/heron-analysis.md)).
+in [docs/heron-analysis.md](../../docs/heron-analysis.md)).
 - Opal verification run traced in MLflow, as for `ageGroup`: the `deploy/` MLflow overlay (`localhost:5050`) records
-  the DataSHIELD calls; checked with the mlflow MCP (`search_traces`) that `ds.make` and `summariseCharacteristicsDS`
-  ran and the result passed `applyDisclosureControl()`.
+the DataSHIELD calls; checked with the mlflow MCP (`search_traces`) that `ds.make` and `summariseCharacteristicsDS`
+ran and the result passed `applyDisclosureControl()`.
 
 ## Non-goals
 
 - The other `summariseCharacteristics` arguments: `ageGroup`, `strata`, the twelve `*Intersect*` lists,
-  `otherVariables`, `weights`. HERON does not use them; they stay at the CohortCharacteristics defaults.
+`otherVariables`, `weights`. HERON does not use them; they stay at the CohortCharacteristics defaults.
 - The HERON `ageGroup` population cohorts (`omopgenerics::bind` wrapper) and `ds.addSexQuery` (dsPatientProfiles):
-  step 5 runs on the general population with `sex = FALSE`, as today.
+step 5 runs on the general population with `sex = FALSE`, as today.
 - A new disclosure rule (#16). Edge cases are listed, not fixed.
 
 ## Approaches (for `estimates`)
@@ -64,34 +64,37 @@ assignAgeGroup(ag) (dsOmopSketch, unchanged behaviour) -> assignList(lapply(ag, 
 ```
 
 - **Client.** `ds.summariseCharacteristics()` returns one `summarised_result` per server, like the dsOmopSketch clients.
-  `NULL` arguments are dropped so CohortCharacteristics defaults apply; `estimates = NULL` skips the assign.
-  `cohortId` goes through `encodeVector()` and is decoded to numeric on the server (one or several ids).
-- **`assignList()`** keeps `assignAgeGroup()`'s label check (names must be syntactic: Opal cannot parse `"0 to 19"`)
-  and applies it to any list. `assignAgeGroup()` keeps its numeric coercion and its fixed `newobj = "ageGroup"`.
+`NULL` arguments are dropped so CohortCharacteristics defaults apply; `estimates = NULL` skips the assign.
+`cohortId` goes through `encodeVector()` and is decoded to numeric on the server (one or several ids).
+- `assignList()` keeps `assignAgeGroup()`'s label check (names must be syntactic: Opal cannot parse `"0 to 19"`)
+and applies it to any list. `assignAgeGroup()` keeps its numeric coercion and its fixed `newobj = "ageGroup"`.
 - **Server.** Aggregate, so no privacy-level gate (ADR-0005); output through `applyDisclosureControl()`
-  (`omopgenerics::suppress(minCellCount = nfilterTab())`), as iteration 12. A missing or non-cohort `cohort` stops with
-  a message naming only the argument, never data values (disclosure-control.md).
+(`omopgenerics::suppress(minCellCount = nfilterTab())`), as iteration 12. A missing or non-cohort `cohort` stops with
+a message naming only the argument, never data values (disclosure-control.md).
 - **Registration.** `inst/DATASHIELD` `AggregateMethods: summariseCharacteristicsDS`. CohortCharacteristics 1.1.3 and
-  PatientProfiles 1.6.1 are already pinned in `deploy/Dockerfile`; `install-server-packages.R` picks up any
-  `ds*/Server`, so only the Opal publish list (`examples/concept-cohort.R`) changes.
+PatientProfiles 1.6.1 are already pinned in `deploy/Dockerfile`; `install-server-packages.R` picks up any
+`ds*/Server`, so only the Opal publish list (`examples/concept-cohort.R`) changes.
 - **Files.** `fooDS.R` / `ds.foo.R` naming, as the existing pairs (no `assign-`/`aggregate-` prefix).
 - **Tests.** Server on omock GiBleed with a demographics cohort; client with DSLite; `assignList()` in
-  `dsDarwinHelpersClient` tests; existing `assignAgeGroup()` and dsOmopSketch tests stay green.
+`dsDarwinHelpersClient` tests; existing `assignAgeGroup()` and dsOmopSketch tests stay green.
 
 ## Risks
 
-1. **Quoted values in `ds.make`: cleared.** Probed on the local Opal 2026-12-01: HERON's full `estimates` list
+1. **Quoted values in** `ds.make`**: cleared.** Probed on the local Opal 2026-12-01: HERON's full `estimates` list
+
    (203-character expression) made `estimates` as a `list` of 4 named `date`, `numeric`, `categorical`, `binary`;
-   `estimates$date` is `character`, length 5. Same probe for `cohortId`: `1L` and `1` arrive as `numeric`;
-   `c(1, 2)` is refused inside an aggregate, so several ids go through `encodeVector()`.
+    `estimates$date` is `character`, length 5. Same probe for `cohortId`: `1L` and `1` arrive as `numeric`;
+    `c(1, 2)` is refused inside an aggregate, so several ids go through `encodeVector()`.
 2. **More extremes leave the server.** `summariseCharacteristics` returns min/max of cohort start/end dates, age and
+
    prior observation, and `density` for numerics. Same policy as iteration 12: shipped with count suppression only,
-   added to the #16 edge-case list.
+    added to the #16 edge-case list.
 
 ## Done when
 
 1. Helper, server and client tests pass; dsOmopSketch and dsCohortConstructor tests still pass.
 2. Rock image rebuilt, `dsCohortCharacteristics` published in Opal, step 5 uncommented in
+
    `examples/Heron-study/scripts/functions.R` and returns results on Delphi-100k.
 3. Comparison with native HERON written below; new disclosure edge cases added for #16.
 
@@ -131,8 +134,7 @@ in [docs/heron-analysis.md](../../docs/heron-analysis.md):
 4,147 `general_population` rows, none suppressed. MLflow trace `tr-cc7d0c1cc923926faf6297b6796b92b6` (session
 `d3b58f12…`): ASSIGN `estimates` (Opal rewrites to `base::list(date = dsBase::vectorDS(...), ...)`),
 `dsBase::testObjExistsDS("estimates")`, then AGGREGATE
-`dsCohortCharacteristics::summariseCharacteristicsDS(cdm = cdm, cohort = "population", counts = TRUE,
-demographics = TRUE, estimates = estimates)`, all OK.
+`dsCohortCharacteristics::summariseCharacteristicsDS(cdm = cdm, cohort = "population", counts = TRUE, demographics = TRUE, estimates = estimates)`, all OK.
 
 A first run right after the Rock restart stopped at step 7 (`summariseClinicalRecordsDS`, unchanged here) with a
 DataSHIELD error that neither the trace nor the Rock/Opal logs recorded; not reproduced in a standalone call or a full
@@ -141,11 +143,13 @@ rerun.
 ### Disclosure edge cases for #16 (not fixed here)
 
 10. **Cohort extremes.** Step 5 returns `min`/`max`/`q25`/`q75` for `Cohort start date`, `Cohort end date`, `Age`,
+
     `Prior observation`, `Future observation`, `Days in cohort`, `Days to next record` (one each), and 1,024
-    `density_*` rows for each of the four numeric variables. `suppress()` leaves all of them; same class as
-    iteration 12 edge case 1.
-11. **`estimates` assign is level-gated.** Opal runs the `c()` inside `ds.make` as `dsBase::vectorDS`, which checks
+      `density_*` rows for each of the four numeric variables. `suppress()` leaves all of them; same class as
+      iteration 12 edge case 1.
+11. `estimates` **assign is level-gated.** Opal runs the `c()` inside `ds.make` as `dsBase::vectorDS`, which checks
+
     `datashield.privacyControlLevel` (ADR-0005; allowed: `permissive`, `banana`, `carrot`). An `avocado` or
-    `non-permissive` server refuses
-    `ds.summariseCharacteristics(estimates = ...)`; the defaults (`estimates = list()`) still run. Same for
-    `assignAgeGroup()`.
+      `non-permissive` server refuses
+      `ds.summariseCharacteristics(estimates = ...)`; the defaults (`estimates = list()`) still run. Same for
+      `assignAgeGroup()`.

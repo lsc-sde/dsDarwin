@@ -3,7 +3,7 @@ gibleedCdm <- function() {
   suppressMessages(omock::mockCdmFromDataset("GiBleed", source = "duckdb"))
 }
 
-# GiBleed the way cdmFromConDS opens a CDM in Rock: the file attached
+# GiBleed the way cdmFromConDS opens a CDM in Ruck: the file attached
 # read-only as `cdm`, written tables in the in-memory database.
 readOnlyGibleedCdm <- function(env = parent.frame()) {
   path <- withr::local_tempfile(fileext = ".duckdb", .local_envir = env)

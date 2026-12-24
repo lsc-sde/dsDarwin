@@ -46,17 +46,17 @@ The CDM is immutable source data; analysts' cohorts live in each session's memor
 
 ## Decisions
 
-| Topic | Decision | Source |
-|---|---|---|
-| CDM storage | DuckDB file | team decision (HERON test on Delphi) |
-| Loading | Automatic on `tilt up` | user |
-| Loader | One-off compose service `delphi-setup` using the Rock image (option C) | user + Claude |
-| Download + build | `CDMConnector::eunomiaDir("delphi-100k", "5.4")`: DARWIN's own cache, same storage as omock, version-named file | Claude's call, from research |
-| Rock image | `deploy/Dockerfile`: `datashield/rock-base:6.3.5-R4.6.1` + `duckdb` + `CDMConnector` from Rock's dated Posit snapshot | Claude's call |
-| Concurrency | In-memory DuckDB + `ATTACH … (READ_ONLY)` per session | proven on GiBleed: 2 parallel sessions OK, read-write locks others out |
-| Fixed path | `/data/delphi-100k.duckdb` symlink to the version-named file | Claude's call |
-| Rock access | `omop-data:/data:ro` | Claude's call |
-| Proof | Smoke test: admin R session in Rock (`opalr::opal.execute`) builds a `cdm` with `cdmFromCon` and counts `person` | Claude's call |
+| Topic            | Decision                                                                                                              | Source                                                                 |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| CDM storage      | DuckDB file                                                                                                           | team decision (HERON test on Delphi)                                   |
+| Loading          | Automatic on `tilt up`                                                                                                | user                                                                   |
+| Loader           | One-off compose service `delphi-setup` using the Rock image (option C)                                                | user                                                                   |
+| Download + build | `CDMConnector::eunomiaDir("delphi-100k", "5.4")`: DARWIN's own cache, same storage as omock, version-named file       | from research                                                          |
+| Rock image       | `deploy/Dockerfile`: `datashield/rock-base:6.3.5-R4.6.1` + `duckdb` + `CDMConnector` from Rock's dated Posit snapshot |                                                                        |
+| Concurrency      | In-memory DuckDB + `ATTACH … (READ_ONLY)` per session                                                                 | proven on GiBleed: 2 parallel sessions OK, read-write locks others out |
+| Fixed path       | `/data/delphi-100k.duckdb` symlink to the version-named file                                                          |                                                                        |
+| Rock access      | `omop-data:/data:ro`                                                                                                  |                                                                        |
+| Proof            | Smoke test: admin R session in Rock (`opalr::opal.execute`) builds a `cdm` with `cdmFromCon` and counts `person`      |                                                                        |
 
 Prior art checked: OHDSI Broadsea bakes a 7 MB demo CDM into a Postgres image (too big for 1.5 GB);
 CDMConnector's `eunomiaDir()` caches a version-named DuckDB file (used here);
@@ -80,11 +80,11 @@ dsOMOP CI fills Postgres/MySQL service containers; HERON expects the site's own 
 ## Found while building
 
 - Tilt ignores compose `depends_on` (a `dc_resource` is "ready" once its container starts), so Rock started
-  0.3 s after the loader. `deploy/Tiltfile` adds `delphi-setup-done`, a `local_resource` that runs
-  `docker wait` on the loader; Rock depends on it. Plain `docker compose up` still uses `depends_on`.
-  Verified on a fresh `tilt down` → `tilt up`: loader 15:00:18.7–19.8 (exit 0), Rock started 15:00:20.7.
-  `resource_deps` only gate the first deploy after Tilt starts: editing the compose file in a running
-  session redeploys in Tilt's own order (and may leave `opal` stopped: `tilt trigger opal`).
+0.3 s after the loader. `deploy/Tiltfile` adds `delphi-setup-done`, a `local_resource` that runs
+`docker wait` on the loader; Rock depends on it. Plain `docker compose up` still uses `depends_on`.
+Verified on a fresh `tilt down` → `tilt up`: loader 15:00:18.7–19.8 (exit 0), Rock started 15:00:20.7.
+`resource_deps` only gate the first deploy after Tilt starts: editing the compose file in a running
+session redeploys in Tilt's own order (and may leave `opal` stopped: `tilt trigger opal`).
 - First load (build + download + DuckDB build): ~78 s here; later runs skip in under a second.
 - `omop-data` holds ~4.1 GB: the 1.57 GB zip plus the 2.58 GB DuckDB file (built with duckdb 2.0).
 - Delphi-100k has 99,523 `person` rows.

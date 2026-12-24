@@ -1,30 +1,59 @@
-#' Summarise the characteristics of a cohort on each server
+#' Summarise cohort characteristics on each server
 #'
-#' Client side of [CohortCharacteristics::summariseCharacteristics()].
-#'
-#' @details Sends an **aggregate** request; each server suppresses counts below
-#'   its `nfilter.tab`. `estimates` and several `cohortId`s are made on the
-#'   servers first ([dsDarwinHelpersClient::assignValue()]) and passed by
-#'   name. Server function called: \code{summariseCharacteristicsDS}
-#'
-#' @param cdm Name of the cdm object on the servers (made by `cdmFromConDS()`).
-#' @param cohort Name of a cohort table in the server cdm, e.g. `"population"`.
-#' @param cohortId `NULL` (every cohort) or cohort definition ids.
-#' @param counts,demographics `TRUE` or `FALSE`, as in CohortCharacteristics.
-#' @param estimates Named list of estimates per variable type, e.g.
-#'   `list(numeric = c("median", "q25", "q75"))`; empty for the defaults.
-#' @param datasources DataSHIELD connections; `NULL` uses the default ones.
-#' @return A list with one `summarised_result` per server.
+#' Describes who is in a cohort, at every study at once: how many people and
+#' records it holds, and their age, sex, observation time and time in the
+#' cohort. Runs [CohortCharacteristics::summariseCharacteristics()] on each
+#' server and returns only the summary.
+#' @param cdm Character, name of the cdm object **on the servers**, made by
+#'   `ds.cdmFromCon`.
+#' @param cohort A cohort table. The name of a cohort table
+#'   **in the server cdm**, e.g. `"population"` made by
+#'   `ds.demographicsCohort`
+#' @param cohortId definition id to restrict by. If NULL, all cohorts will be included.
+#' @param counts `TRUE` or `FALSE`. If `TRUE`, record and person counts will be produced
+#' @param demographics `TRUE` or `FALSE`. If `TRUE`, patient demographics
+#'   (cohort start date, cohort end date, age, sex, prior observation, and
+#'   future observation) will be summarised, plus days in cohort and days to
+#'   next record.
+#' @param estimates Named list to change the default estimates, by variable or
+#'   type, e.g. `list(numeric = c("median", "q25", "q75"))`; empty for the
+#'   defaults
+#' @param datasources DataSHIELD connections; `NULL` uses the connections open
+#'   in the session.
+#' @return A named list with one `summarised_result` per server; counts below
+#'   each server's disclosure threshold are suppressed.
 #' @examples
 #' \dontrun{
-#' # conns holds active study connections with cdm assigned and a
-#' # "population" cohort built (ds.demographicsCohort()).
+#' require("DSI")
+#' require("DSOpal")
+#' require("dsCDMConnectorClient")
+#' require("dsCohortConstructorClient")
+#' require("dsCohortCharacteristicsClient")
+#'
+#' builder <- DSI::newDSLoginBuilder()
+#' builder$append(server = "study1", url = "http://localhost:8880",
+#'                user = "analyst", password = "password",
+#'                driver = "OpalDriver")
+#' builder$append(server = "study2", url = "https://opal2.example.org",
+#'                user = "analyst", password = "password",
+#'                driver = "OpalDriver")
+#' builder$append(server = "study3", url = "https://opal3.example.org",
+#'                user = "analyst", password = "password",
+#'                driver = "OpalDriver")
+#' connections <- DSI::datashield.login(builder$build())
+#'
+#' ds.cdmFromCon("dsdarwin.delphi", datasources = connections)
+#' ds.demographicsCohort("cdm", "population", ageRange = c(18, 150),
+#'                       datasources = connections)
+#'
 #' chars <- ds.summariseCharacteristics(
 #'   "cdm", "population",
 #'   estimates = list(numeric = c("median", "q25", "q75")),
-#'   datasources = conns
+#'   datasources = connections
 #' )
-#' omopgenerics::bind(unname(chars))
+#' omopgenerics::bind(chars)
+#'
+#' DSI::datashield.logout(connections)
 #' }
 #' @export
 ds.summariseCharacteristics <- function(cdm = "cdm",
