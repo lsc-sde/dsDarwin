@@ -3,7 +3,7 @@ Title: DataSHIELD Client Functions for 'CohortCharacteristics'
 Version: 0.0.1
 Authors@R: c(
     person("Vishnu V", "Chandrabalan", role = "aut", comment = c(ORCID = "0000-0002-2687-1096")),
-    person("Ian", "Farr", role = "aut"),
+    person("Ian", "Farr", role = "aut", comment = c(ORCID = "0000-0001-8786-6613")),
     person("Artur", "Zinnurov", role = "aut")
   )
 Description: DataSHIELD client functions for the DARWIN EU package
