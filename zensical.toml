@@ -1,9 +1,33 @@
 [project]
 site_name = "dsDarwin"
+site_url = "https://lsc-sde.github.io/dsDarwin/"
 repo_url = "https://github.com/lsc-sde/dsDarwin"
+copyright = "Copyright &copy; 2026 dsDarwin contributors"
 docs_dir = "website"
 watch = ["spec", "docs"]
-not_in_nav = "spec/adr/template.md"
+
+# Sorts the sidebar by number (2 before 10); hidden pages are listed in website/.nav.yml.
+[project.plugins.awesome-nav]
 
 [project.theme]
-features = ["navigation.tabs", "navigation.indexes"]
+features = [
+  "content.code.copy",
+  "content.code.select",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.top",
+]
+
+[project.theme.icon]
+logo = "lucide/shield-check"
+
+# Dark is listed first, so it is the default.
+[[project.theme.palette]]
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
