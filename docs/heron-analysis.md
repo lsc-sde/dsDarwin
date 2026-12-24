@@ -168,7 +168,7 @@ concept with 21 server functions for 5 DARWIN packages, loaded with `source()` a
 
 Not in the table: packages the DARWIN functions call internally (PatientProfiles under OmopSketch and OmopConstructor,
 CohortConstructor under OmopSketch). They are never wrapped: they run only inside server functions and come in as
-dependencies, installed in the Rock image at HERON's pinned versions.
+dependencies, installed in the Ruck image at HERON's pinned versions.
 
 | HERON call | Package | In fedn | dsDarwin | Note |
 |---|---|---|---|---|
@@ -239,7 +239,7 @@ several values or a list by assigning it first and passing its name (`dsBaseClie
 reusable, but HERON becomes ~20 round trips. A single HERON-level aggregate would be one call but study-specific.
 
 **Packages.** By the naming conventions HERON needs four server/client pairs: dsCohortConstructor,
-dsCohortCharacteristics, dsOmopSketch, dsOmopConstructor; all of them and PatientProfiles installed in the Rock image
+dsCohortCharacteristics, dsOmopSketch, dsOmopConstructor; all of them and PatientProfiles installed in the Ruck image
 at the pinned versions.
 
 **Comparing results.** Suppress the native result with the same threshold, join on all result keys including
