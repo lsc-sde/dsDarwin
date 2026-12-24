@@ -8,3 +8,11 @@ authors:
     href: https://github.com/iwfarr
   Artur Zinnurov:
     href: https://github.com/ZinnurovArtur
+
+navbar:
+  structure:
+    left: [dsdarwin, intro, reference, articles, tutorials, news]
+  components:
+    dsdarwin:
+      text: dsDarwin
+      href: https://lsc-sde.github.io/dsDarwin/
