@@ -18,8 +18,10 @@
 #' @param estimates Named list to change the default estimates, by variable or
 #'   type, e.g. `list(numeric = c("median", "q25", "q75"))`; empty for the
 #'   defaults
-#' @param datasources DataSHIELD connections; `NULL` uses the default resourcer connection. It could be database or synthetic files duckdb.
-#' @return A named list with one `summarised_result`
+#' @param datasources DataSHIELD connections; `NULL` uses the connections open
+#'   in the session.
+#' @return A named list with one `summarised_result` per server; counts below
+#'   each server's disclosure threshold are suppressed.
 #' @examples
 #' \dontrun{
 #' require("DSI")
