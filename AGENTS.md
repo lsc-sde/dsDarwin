@@ -12,12 +12,12 @@ It is the first dataset, not the target: the same packages must run on any OMOP 
 
 Every wrapped function becomes a pair:
 
-- **Server package**: installed in a Rock R-server image, run by Opal, next to the data. Returns only disclosure-checked results.
+- **Server package**: installed in a Ruck R-server image, run by Opal, next to the data. Returns only disclosure-checked results.
 - **Client package**: what the analyst calls from their own R session. Sends calls to the server and combines the results.
 
 ## How a call reaches the data
 
-`ds.*` (client) → DSI → DSOpal → Opal → Rock R server → `*DS` (server package) → data.
+`ds.*` (client) → DSI → DSOpal → Opal → Ruck R server → `*DS` (server package) → data.
 
 - Writing the pair (assign vs aggregate, `inst/DATASHIELD`, DSLite tests): the [client-server-pair](.agents/skills/client-server-pair/SKILL.md) and [dslite-tests](.agents/skills/dslite-tests/SKILL.md) skills.
 - Load data: [`DSI::datashield.assign.table()`](https://datashield.github.io/DSI/reference/datashield.assign.table.html), [`DSI::datashield.assign.resource()`](https://datashield.github.io/DSI/reference/datashield.assign.resource.html) (how the `cdm` is loaded: #14).
@@ -31,22 +31,22 @@ dsDarwin/
 ├── dsCDMConnector/        # wraps CDMConnector: ds.cdmFromCon() -> cdmFromConDS() builds the session `cdm` from an Opal DuckDB resource (resourcer >= 1.6.0)
 ├── dsCohortConstructor/   # wraps CohortConstructor; folder = server package name
 │   ├── Client/            # client R package dsCohortConstructorClient: ds.* functions
-│   └── Server/            # server R package dsCohortConstructor: *DS assign/aggregate functions, baked into the Rock image
+│   └── Server/            # server R package dsCohortConstructor: *DS assign/aggregate functions, baked into the Ruck image
 ├── dsCohortCharacteristics/ # wraps CohortCharacteristics (summariseCharacteristics, HERON step 5)
 ├── ds<DarwinPackage>/     # same Client/Server pair per wrapped DARWIN package
 ├── helpers/
 │   └── dsDarwinHelpers/   # shared by every pair: Server (disclosure control, argument checks), Client (call building, assign/aggregate wrappers)
 ├── deploy/
 │   ├── Tiltfile           # local dev loop: wraps docker/docker-compose.yml
-│   ├── docker/            # local stack: Opal + Rock + one-off delphi-setup loader (Delphi-100k DuckDB on the omop-data volume)
-│   ├── scripts/           # load-delphi.R (run by delphi-setup), install-server-packages.R (Rock image, CI), setup-opal.R (run by Tilt; Opal admin setup from .Renviron: packages, CDM path, analyst user)
-│   ├── Dockerfile         # Rock image: rock-base + pinned DARWIN packages (iteration 9) + the server packages (build context: repo root)
+│   ├── docker/            # local stack: Opal + Ruck + one-off delphi-setup loader (Delphi-100k DuckDB on the omop-data volume)
+│   ├── scripts/           # load-delphi.R (run by delphi-setup), install-server-packages.R (Ruck image, CI), setup-opal.R (run by Tilt; Opal admin setup from .Renviron: packages, CDM path, analyst user)
+│   ├── Dockerfile         # Ruck image: obiba/ruck + pinned DARWIN packages (iteration 9) + the server packages (build context: repo root)
 │   ├── yaml/              # (planned) Opal config values and profiles
 │   └── k8s/               # (planned) Kubernetes manifests
 ├── examples/              # runnable analyses: cdm-test.R; Heron-study/ (HERON CodeToRun through DataSHIELD, analyst side; undeveloped calls marked)
 ├── docs/                  # agent-setup.md, heron-analysis.md (HERON targets vs fedn, #12); (planned) wrapping guide, CONTRIBUTING.md
 ├── spec/                  # ADRs, constraints, iteration plans
-└── .github/workflows/     # (planned) CI: R CMD check, Rock image build and push
+└── .github/workflows/     # (planned) CI: R CMD check, Ruck image build and push
 ```
 
 Each `Client/` and `Server/` folder is a standalone R package. Build, check and install each one on its own.
@@ -88,7 +88,7 @@ Cohort table, its attributes, and what stays on the server vs what can come back
 **Opal / DataSHIELD**
 - Opal docs: https://opaldoc.obiba.org/en/latest/
 - DataSHIELD admin in Opal: https://opaldoc.obiba.org/en/latest/web-user-guide/administration/datashield.html
-- Rock R server docs: https://rockdoc.obiba.org/en/latest/
+- Ruck R server: https://github.com/obiba/ruck, image: https://github.com/obiba/docker-ruck (same REST API as Rock: https://rockdoc.obiba.org/en/latest/)
 - opalr (Opal R client): https://www.obiba.org/opalr/
 - DSI (DataSHIELD interface): https://datashield.github.io/DSI/
 - DSOpal (DSI driver for Opal): https://datashield.github.io/DSOpal/
