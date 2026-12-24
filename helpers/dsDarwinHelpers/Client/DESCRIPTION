@@ -12,7 +12,8 @@ Description: Client-side helpers shared by the dsDarwin client packages: build
     request to every connected server.
 License: Apache License 2.0
 Encoding: UTF-8
-URL: https://github.com/lsc-sde/dsDarwin
+URL: https://github.com/lsc-sde/dsDarwin,
+    https://lsc-sde.github.io/dsDarwin/dsDarwinHelpers/
 BugReports: https://github.com/lsc-sde/dsDarwin/issues
 Roxygen: list(markdown = TRUE)
 Imports:

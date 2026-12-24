@@ -11,7 +11,8 @@ Description: DataSHIELD client functions for the DARWIN EU package
     Each function calls its pair in the server package 'dsOmopConstructor'.
 License: Apache License 2.0
 Encoding: UTF-8
-URL: https://github.com/lsc-sde/dsDarwin
+URL: https://github.com/lsc-sde/dsDarwin,
+    https://lsc-sde.github.io/dsDarwin/dsOmopConstructor/
 BugReports: https://github.com/lsc-sde/dsDarwin/issues
 Roxygen: list(markdown = TRUE)
 Imports:
