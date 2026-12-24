@@ -1,0 +1,9 @@
+[project]
+site_name = "dsDarwin"
+repo_url = "https://github.com/lsc-sde/dsDarwin"
+docs_dir = "website"
+watch = ["spec", "docs"]
+not_in_nav = "spec/adr/template.md"
+
+[project.theme]
+features = ["navigation.tabs", "navigation.indexes"]
