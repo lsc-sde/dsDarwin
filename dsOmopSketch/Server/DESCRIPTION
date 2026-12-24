@@ -8,7 +8,7 @@ Authors@R: c(
     person("Artur", "Zinnurov", role = "aut")
   )
 Description: Server-side DataSHIELD functions that wrap 'OmopSketch' from
-    DARWIN EU. They run in the Rock R server next to an OMOP CDM and return only
+    DARWIN EU. They run in the Ruck R server next to an OMOP CDM and return only
     disclosure-checked summarised results.
 License: Apache License 2.0
 Encoding: UTF-8

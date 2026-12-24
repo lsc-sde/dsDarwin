@@ -8,7 +8,7 @@ Authors@R: c(
     person("Artur", "Zinnurov", role = "aut", email = "artur.zinnurov@lthtr.nhs.uk")
   )
 Description: Server-side DataSHIELD functions that wrap 'CohortCharacteristics'
-    from DARWIN EU. They run in the Rock R server next to an OMOP CDM and return
+    from DARWIN EU. They run in the Ruck R server next to an OMOP CDM and return
     only disclosure-checked summarised results.
 License: Apache License 2.0
 Encoding: UTF-8

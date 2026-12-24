@@ -3,7 +3,7 @@ Title: DataSHIELD Server Functions for 'OmopConstructor'
 Version: 0.0.1
 Authors@R: person("dsDarwin", "contributors", role = c("aut", "cre"), email = "karectl@lthtr.nhs.uk")
 Description: Server-side DataSHIELD functions that wrap 'OmopConstructor' from
-    DARWIN EU. They run in the Rock R server next to an OMOP CDM and return only
+    DARWIN EU. They run in the Ruck R server next to an OMOP CDM and return only
     disclosure-checked results.
 License: Apache License 2.0
 Encoding: UTF-8

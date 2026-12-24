@@ -1,4 +1,4 @@
-# GiBleed copied into a DuckDB file, as the admin's CDM file on Rock.
+# GiBleed copied into a DuckDB file, as the admin's CDM file on Ruck.
 gibleedDuckdbFile <- function(env = parent.frame()) {
   path <- tempfile(fileext = ".duckdb")
   cdm <- suppressMessages(omock::mockCdmFromDataset("GiBleed", source = "duckdb"))
@@ -11,7 +11,7 @@ gibleedDuckdbFile <- function(env = parent.frame()) {
   path
 }
 
-# The GiBleed file as the resource client Rock assigns from an Opal
+# The GiBleed file as the resource client Ruck assigns from an Opal
 # duckdb:/// resource: resourcer's SQLResourceClient, read-only connection.
 gibleedResource <- function(path = gibleedDuckdbFile(env), env = parent.frame()) {
   con <- DBI::dbConnect(duckdb::duckdb(), dbdir = path, read_only = TRUE)

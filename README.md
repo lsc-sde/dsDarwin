@@ -94,7 +94,7 @@ cd deploy
 tilt up
 ```
 
-Keep Tilt running. Press Space in the Tilt terminal to open its dashboard. The first run can take a while as Tilt builds the Rock image and downloads and loads Delphi-100k. 
+Keep Tilt running. Press Space in the Tilt terminal to open its dashboard. The first run can take a while as Tilt builds the Ruck image and downloads and loads Delphi-100k. 
 
 Wait for `setup-opal` to finish and check its logs for the message `Opal at http://localhost:8880 set up for 'analyst'.` The URL and username reflect your configuration.
 
