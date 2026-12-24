@@ -13,6 +13,11 @@ for (pkg in pkgs) {
     pkg,
     "/"
   )
+  shared$url <- paste0(
+    "https://lsc-sde.github.io/dsDarwin/",
+    basename(dirname(pkg)),
+    "/"
+  )
   devtools::document(pkg)
   pkgdown::build_site(pkg, override = shared, preview = FALSE)
 }
