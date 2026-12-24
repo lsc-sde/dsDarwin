@@ -1,7 +1,12 @@
 Package: dsOmopConstructor
 Title: DataSHIELD Server Functions for 'OmopConstructor'
 Version: 0.0.1
-Authors@R: person("dsDarwin", "contributors", role = c("aut", "cre"), email = "karectl@lthtr.nhs.uk")
+Authors@R: c(
+    person("dsDarwin", "contributors", role = c("aut", "cre"), email = "karectl@lthtr.nhs.uk"),
+    person("Vishnu V", "Chandrabalan", role = "aut", comment = c(ORCID = "0000-0002-2687-1096")),
+    person("Ian", "Farr", role = "aut", comment = c(ORCID = "0000-0001-8786-6613")),
+    person("Artur", "Zinnurov", role = "aut")
+  )
 Description: Server-side DataSHIELD functions that wrap 'OmopConstructor' from
     DARWIN EU. They run in the Ruck R server next to an OMOP CDM and return only
     disclosure-checked results.
