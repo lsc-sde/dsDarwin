@@ -6,14 +6,14 @@ services:
       - "8880:8080"
     environment:
       - OPAL_ADMINISTRATOR_PASSWORD=password
-      - ROCK_HOSTS=rock:8085
+      - ROCK_HOSTS=ruck:8085 # Ruck keeps Rock's API and variable names
     volumes:
       - opal-home:/srv
 
   # One-off: downloads and builds Delphi-100k into omop-data, or skips if it is
-  # there, then exits. Same image as rock, so the duckdb versions match.
+  # there, then exits. Same image as ruck, so the duckdb versions match.
   delphi-setup:
-    image: dsdarwin/rock:dev
+    image: dsdarwin/ruck:dev
     build:
       context: ../.. # repo root: the image installs the server packages
       dockerfile: deploy/Dockerfile
@@ -22,16 +22,16 @@ services:
       - omop-data:/data
       - ../scripts/load-delphi.R:/scripts/load-delphi.R:ro
 
-  rock:
-    image: dsdarwin/rock:dev
+  ruck:
+    image: dsdarwin/ruck:dev
     depends_on:
       delphi-setup:
         condition: service_completed_successfully
     volumes:
-      - rock-home:/srv # R packages installed via opalr survive restarts
+      - ruck-home:/srv # R packages installed via opalr survive restarts
       - omop-data:/data:ro # the CDM: read-only for every R session
 
 volumes:
   opal-home:
-  rock-home:
+  ruck-home:
   omop-data:
