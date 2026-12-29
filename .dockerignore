@@ -1,4 +1,4 @@
-# Rock image build context is the repo root (deploy/docker/docker-compose.yml).
+# Ruck image build context is the repo root (deploy/docker/docker-compose.yml).
 # Send only what deploy/Dockerfile copies; everything else stays out.
 *
 !deploy/Dockerfile

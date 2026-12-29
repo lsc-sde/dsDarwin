@@ -100,7 +100,7 @@ setupOpal <- function() {
   url <- Sys.getenv("OPAL_URL", "http://localhost:8880")
   cdmPath <- Sys.getenv("DSDARWIN_CDM_PATH", "/data/delphi-100k.duckdb")
 
-  # Opal takes a minute or two to start; Rock can answer 404 just after it starts.
+  # Opal takes a minute or two to start; Ruck can answer 404 just after it starts.
   opal <- retry("Opal login", attempts = 90, function() {
     opalr::opal.login(env$OPAL_ADMIN_USER, env$OPAL_ADMIN_PASSWORD, url = url)
   })
